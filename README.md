@@ -18,3 +18,8 @@ Lee la hoja de enfermería (signos vitales, diuresis parcial, BH) en el mismo di
 - `ocr-core.js`: réplica del flujo de RapidOCR; `hoja.js`: interpretación de la hoja; `ocr-worker.js`: proceso en segundo plano.
 - Se descarga una vez (~100 MB) y queda guardado. Si se cambian los modelos, cambiar `OCR_CACHE` en `sw.js`.
 - SHA-256 det.onnx 193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8 · rec.onnx 9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba
+
+## Ronda de fin de semana (carpeta `ronda/`)
+Triage de la ronda de fin de semana y feriados: lee la entrega de turno (.xlsx) y los PDF de exámenes, clasifica cada cama en rojo, amarillo o estándar y deja las notas listas para copiar. También imprime la hoja para llenar a mano.
+- `ronda/index.html`: la app. Todo se procesa en el navegador; las rondas quedan guardadas solo en ese dispositivo.
+- `ronda/vendor/`: pdf.js 3.11.174 (Apache 2.0) y JSZip 3.10.1 (MIT), copiados aquí para no depender de servidores externos.

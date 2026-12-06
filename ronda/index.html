@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ronda UTI – Hematología Intensiva</title>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f3f4f6; color: #111; font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 16px 12px 80px; }
+h1 { font-size: 20px; color: #0b4f8a; }
+.sub { font-size: 13px; color: #666; margin-bottom: 14px; }
+.panel { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+.panel h2 { font-size: 15px; margin-bottom: 10px; }
+.drops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .drops { grid-template-columns: 1fr; } }
+.drop { border: 2px dashed #0b4f8a; border-radius: 10px; padding: 16px; text-align: center; background: #f0f6ff; cursor: pointer; font-size: 14px; color: #0b4f8a; }
+.drop.on { background: #e4f7e4; border-color: #1a8a1a; }
+.drop small { display: block; color: #666; font-size: 12px; margin-top: 4px; }
+select, input, textarea { font: inherit; }
+.sel { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 8px; margin-top: 8px; background: #fff; }
+.msg { font-size: 13px; margin-top: 8px; color: #444; white-space: pre-line; }
+.msg.err { color: #b00020; }
+.beds { display: flex; flex-wrap: wrap; gap: 6px; }
+.bedchip { border: 1px solid #bbb; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 14px; min-width: 44px; text-align: center; user-select: none; }
+.bedchip.on { background: #0b4f8a; color: #fff; border-color: #0b4f8a; }
+.bedchip.pt::after { content: ' •'; color: #e08a00; }
+.bedchip.on.pt::after { color: #ffd27a; }
+.lbl { font-size: 12px; color: #666; margin: 10px 0 4px; }
+.bar { position: sticky; top: 0; z-index: 5; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cnt { font-weight: 600; padding: 3px 9px; border-radius: 6px; font-size: 14px; }
+.c-rojo { background: #fde2e2; color: #a40000; }
+.c-amarillo { background: #fff3c4; color: #7a5a00; }
+.c-estandar { background: #dff3e1; color: #1d6b25; }
+.c-pendiente { background: #e8e8e8; color: #444; }
+.btn { border: 1px solid #0b4f8a; background: #0b4f8a; color: #fff; border-radius: 8px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
+.btn.sec { background: #fff; color: #0b4f8a; }
+.btn.warn { background: #fff; color: #b00020; border-color: #b00020; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.sp { flex: 1; }
+.card { background: #fff; border: 1px solid #ddd; border-left: 8px solid #bbb; border-radius: 10px; margin-bottom: 10px; }
+.card.rojo { border-left-color: #d32f2f; }
+.card.amarillo { border-left-color: #e0a800; }
+.card.estandar { border-left-color: #2e7d32; }
+.ch { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+.bed { font-weight: 700; font-size: 18px; min-width: 44px; }
+.nm { flex: 1; font-weight: 600; }
+.why { font-size: 12px; color: #555; font-weight: 400; display: block; }
+.badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.cb { padding: 0 12px 12px; border-top: 1px solid #eee; }
+.card.closed .cb { display: none; }
+.info { font-size: 13px; color: #333; margin-top: 8px; white-space: pre-line; max-height: 7.5em; overflow: auto; background: #fafafa; border-radius: 6px; padding: 6px 8px; }
+h4 { font-size: 14px; margin: 12px 0 6px; display: flex; align-items: center; gap: 8px; }
+h4 .btn { padding: 4px 10px; font-size: 13px; }
+.sv { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; }
+.sv input { width: 58px; padding: 6px; border: 1px solid #bbb; border-radius: 6px; text-align: center; }
+.sv input.o2 { width: 90px; }
+.sv .pam { font-size: 13px; color: #666; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid #bbb; border-radius: 16px; padding: 5px 11px; font-size: 13px; cursor: pointer; background: #fff; user-select: none; }
+.chip.on { background: #d32f2f; color: #fff; border-color: #d32f2f; }
+.chip.on.am { background: #e0a800; border-color: #e0a800; color: #111; }
+.ev { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; }
+.seg span { padding: 4px 12px; cursor: pointer; user-select: none; font-size: 13px; background: #fff; }
+.seg span + span { border-left: 1px solid #bbb; }
+.seg span.no.on { background: #2e7d32; color: #fff; }
+.seg span.si.on { background: #e0a800; color: #111; }
+.sub2 { grid-column: 1 / -1; padding-left: 10px; }
+.txt { width: 100%; padding: 6px 8px; border: 1px solid #bbb; border-radius: 6px; margin-top: 4px; }
+textarea.txt { min-height: 54px; font-size: 13px; }
+.labs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.lab { font-size: 12px; padding: 2px 7px; border-radius: 5px; background: #eef1f5; }
+.lab.r { background: #fde2e2; color: #a40000; font-weight: 600; }
+.lab.a { background: #fff3c4; color: #7a5a00; font-weight: 600; }
+.lab.i { background: #e3ecff; color: #1a3d8f; font-weight: 600; }
+.small { font-size: 13px; color: #555; }
+.small input { width: 70px; padding: 4px; border: 1px solid #bbb; border-radius: 6px; }
+.res { margin-top: 12px; font-size: 13px; }
+.res div { margin-bottom: 3px; }
+.note { margin-top: 8px; background: #f7f7f7; border: 1px solid #e2e2e2; border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.note.blocked { opacity: .6; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; font-size: 14px; }
+.row input[type=text] { width: 60px; padding: 4px; border: 1px solid #bbb; border-radius: 6px; }
+.unm { margin-top: 8px; font-size: 13px; }
+.unm div { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.btn.okb { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.seg.auto { outline: 2px dashed #e0a800; outline-offset: 1px; }
+#printArea { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 11mm 12mm; }
+  html, body { background: #fff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .wrap, .toast { display: none !important; }
+  #printArea { display: block; }
+}
+#printArea .pPage { height: 270mm; display: flex; flex-direction: column; gap: 5mm; page-break-after: always; break-after: page; }
+#printArea .pPage:last-child { page-break-after: auto; break-after: auto; }
+#printArea .pHead { display: flex; align-items: flex-end; gap: 6mm; font-size: 10pt; white-space: nowrap; color: #333; border-bottom: 1.5pt solid #0b4f8a; padding-bottom: 2mm; }
+#printArea .pHead b { font-size: 13pt; color: #0b4f8a; margin-right: auto; }
+#printArea .pLine { display: inline-block; border-bottom: 1px solid #777; min-width: 45mm; height: 5mm; vertical-align: bottom; }
+#printArea .pBed { flex: 1; min-height: 0; overflow: hidden; border: 1.2pt solid #9aa5b1; border-radius: 3mm; padding: 4mm 6mm; display: flex; flex-direction: column; gap: 3mm; break-inside: avoid; page-break-inside: avoid; }
+#printArea .pTop { display: flex; gap: 4mm; align-items: flex-start; }
+#printArea .pNum { min-width: 15mm; height: 15mm; padding: 0 2mm; border-radius: 2.5mm; background: #0b4f8a; color: #fff; font-size: 17pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+#printArea .pId { flex: 1; min-width: 0; }
+#printArea .pName { font-size: 13.5pt; font-weight: 700; line-height: 1.2; }
+#printArea .pName .pLine { min-width: 80mm; }
+#printArea .pDx { font-size: 9.5pt; color: #444; margin-top: 1mm; }
+#printArea .pEx { font-size: 9pt; color: #444; margin-top: 1mm; background: #f1f4f8; border-radius: 1.5mm; padding: 1mm 2mm; }
+#printArea .pRes { display: flex; gap: 2mm; }
+#printArea .pRes span { width: 17mm; height: 11mm; border: 1.5pt solid; border-radius: 2mm; font-size: 8pt; font-weight: 700; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1mm; }
+#printArea .pRes .r { border-color: #d32f2f; color: #d32f2f; }
+#printArea .pRes .a { border-color: #d49b00; color: #a77a00; }
+#printArea .pRes .e { border-color: #2e7d32; color: #2e7d32; }
+#printArea .pSV { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 1.3fr 1fr; gap: 2mm; }
+#printArea .pSV div { border: 1pt solid #b8c0ca; border-radius: 1.5mm; height: 12mm; padding: 0.8mm 1.5mm; font-size: 8pt; color: #555; }
+#printArea .pSV .slash { display: block; text-align: center; font-size: 13pt; color: #aaa; line-height: 1; }
+#printArea .pCols { display: grid; grid-template-columns: 1fr 1.9fr; gap: 5mm; }
+#printArea h5 { font-size: 9pt; text-transform: uppercase; letter-spacing: .4pt; color: #0b4f8a; margin-bottom: 1.5mm; }
+#printArea .pList { display: grid; gap: 1.9mm 4mm; font-size: 10.5pt; }
+#printArea .pList.two { grid-template-columns: 1fr 1fr; }
+#printArea .cb { display: flex; align-items: center; gap: 1.8mm; padding: 0; border: none; }
+#printArea .cb::before { content: ''; width: 3.6mm; height: 3.6mm; border: 1pt solid #555; border-radius: 0.8mm; flex: none; }
+#printArea .cb.key { font-weight: 700; }
+#printArea .cb.key::before { border-width: 1.5pt; border-color: #2e7d32; }
+#printArea .pNotes { flex: 1; min-height: 6mm; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7.4mm, #d5dbe2 7.4mm, #d5dbe2 7.6mm); background-position: 0 5mm; background-repeat: no-repeat; background-size: 100% calc(100% - 5mm); }
+#printArea .pFoot { display: flex; gap: 5mm; align-items: center; font-size: 10.5pt; border-top: 1pt dashed #c5ccd4; padding-top: 3mm; }
+#printArea .pFoot .pLine { flex: 1; }
+#printArea .pCrit { flex: 1; display: flex; flex-direction: column; gap: 6mm; font-size: 11.5pt; line-height: 1.5; }
+#printArea .pCrit .blk { border-radius: 3mm; padding: 5mm 6mm; border: 1.5pt solid; }
+#printArea .pCrit .blk h3 { font-size: 13pt; margin-bottom: 2mm; }
+#printArea .pCrit ul { margin-left: 5mm; columns: 2; column-gap: 8mm; }
+#printArea .pCrit .rr { border-color: #d32f2f; background: #fdf1f1; } #printArea .pCrit .rr h3 { color: #b71c1c; }
+#printArea .pCrit .aa { border-color: #d49b00; background: #fffaeb; } #printArea .pCrit .aa h3 { color: #8a6500; }
+#printArea .pCrit .ee { border-color: #2e7d32; background: #f1f8f2; } #printArea .pCrit .ee h3 { color: #1d6b25; }
+#printArea .pCrit .steps { font-size: 11pt; }
+#printArea .pCrit .steps ol { margin-left: 6mm; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.toast.show { opacity: .92; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ronda UTI – Hematología Intensiva</h1>
+  <div class="sub" id="sub">Todo se procesa en este navegador. Ningún dato sale del equipo.</div>
+
+  <div class="panel">
+    <div class="drops">
+      <div>
+        <div class="drop" id="xlDrop">Entrega de turno (.xlsx)<small>Google Sheets: Archivo → Descargar → Microsoft Excel</small></div>
+        <select class="sel" id="sheetSel" style="display:none"></select>
+      </div>
+      <div class="drop" id="pdfDrop">Exámenes del día (PDF, opcional)<small>Reemplazan los exámenes de la entrega</small></div>
+    </div>
+    <div class="msg" id="loadMsg"></div>
+    <div class="unm" id="unmatched"></div>
+    <select class="sel" id="histSel" style="display:none" title="Rondas guardadas en este equipo"></select>
+  </div>
+
+  <div class="panel">
+    <h2>Camas</h2>
+    <div class="lbl">UTI</div>
+    <div class="beds" id="bedsUti"></div>
+    <div class="lbl">Piezas compartidas (agregar si corresponde)</div>
+    <div class="beds" id="bedsExtra"></div>
+  </div>
+
+  <div class="bar" id="bar">
+    <span class="cnt c-rojo" id="nRojo">0</span>
+    <span class="cnt c-amarillo" id="nAm">0</span>
+    <span class="cnt c-estandar" id="nEst">0</span>
+    <span class="cnt c-pendiente" id="nPend">0</span>
+    <span class="sp"></span>
+    <button class="btn sec" id="ordBtn">Orden: cama</button>
+    <button class="btn sec" id="printBtn">Imprimir hoja</button>
+    <button class="btn" id="copyStdBtn">Copiar notas estándar</button>
+    <button class="btn warn" id="resetBtn">Nueva ronda</button>
+  </div>
+
+  <div id="cards"></div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+</script>
+<script>
+// ═══ Motor de extracción copiado de procesar_examenes_v7.html (sin cambios) ═══
+        // Extrae el texto de un PDF (todas las páginas)
+        async function extractPdfText(buffer) {
+            const pdf = await pdfjsLib.getDocument(buffer).promise;
+            let fullText = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const textContent = await page.getTextContent();
+                fullText += textContent.items.map(item => item.str).join(' ') + '\n';
+            }
+            return fullText;
+        }
+        // Detecta el laboratorio de origen por marcas en el texto.
+        // 'hggb' (Hospital Guillermo Grant Benavente) o 'andes' (Clínica Andes Salud).
+        function detectLab(text) {
+            // Andes Salud: el logo no se extrae, pero sí la dirección/teléfono del pie
+            // y marcas de formato propias (columna Histórico con "F." + fechas).
+            if (/ANDES\s+SALUD|CL[ÍI]NICA\s+ANDES|Jorge\s+Alessandri|412-2\s*666000|Hualp[ée]n/i.test(text)) {
+                return 'andes';
+            }
+            if (/HGGB|GUILLERMO\s+GRANT|hospitalregional/i.test(text)) return 'hggb';
+            return 'hggb';  // por defecto HGGB (formato original)
+        }
+
+        function extractPatientName(text) {
+            const lab = detectLab(text);
+            if (lab === 'andes') return extractPatientNameAndes(text);
+            return extractPatientNameHGGB(text);
+        }
+
+        // ---- ANDES SALUD: el nombre va al INICIO, antes de la palabra "Nombre" ----
+        function extractPatientNameAndes(text) {
+            const t = text.replace(/\u00A0/g, ' ');
+            // "MEZA HIDALGO , ALEX PATRICIO Nombre ..." → nombre antes de "Nombre"
+            const m = t.match(/^\s*([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ,\s]+?)\s+Nombre\b/);
+            if (m) {
+                // Formato "APELLIDOS , NOMBRES" → normaliza y reordena a "Nombres Apellidos"
+                let raw = m[1].replace(/\s+/g, ' ').trim();
+                // Quita la coma; convierte a Título
+                const partes = raw.split(',').map(s => s.trim());
+                let ordenado = raw.replace(',', '');
+                if (partes.length === 2) {
+                    // "APELLIDOS , NOMBRES" → "NOMBRES APELLIDOS"
+                    ordenado = partes[1] + ' ' + partes[0];
+                }
+                return ordenado.toLowerCase().replace(/\b\p{L}/gu, c => c.toUpperCase());
+            }
+            return null;
+        }
+
+        function extractPatientNameHGGB(text) {
+            const t = text.replace(/\u00A0/g, ' ');
+
+            // En el texto extraído de HGGB, el nombre aparece al inicio seguido del
+            // N° de orden (8 dígitos), ANTES del bloque de etiquetas apiladas.
+            // Ej: "JUAN GILBERTO VASQUEZ GARCIA 01266589"
+            // Las etiquetas (PACIENTE:, IDENTIFICACION:...) van separadas de sus valores,
+            // por eso NO se puede anclar a "PACIENTE :".
+            const candidates = [];
+
+            // Patrón 1: NOMBRE EN MAYÚSCULAS + número de orden de 7-9 dígitos.
+            // El nombre puede estar precedido por el encabezado del laboratorio, así que
+            // NO se ancla a inicio de línea; se busca la secuencia "NOMBRE  01234567".
+            // Se exige ≥2 palabras de ≥2 letras para no capturar fragmentos.
+            const byOrden = t.match(/\b([A-ZÁÉÍÓÚÑ]{2,}(?:\s+[A-ZÁÉÍÓÚÑ]{2,}){1,5})\s+0\d{6,8}\b/);
+            if (byOrden) candidates.push(byOrden[1]);
+
+            // Patrón 2 (respaldo): línea que sigue a "PACIENTE :" SOLO si tiene ≥2 palabras
+            // en mayúsculas (evita capturar "IDENTIFICACION")
+            const byLabel = t.match(/PACIENTE\s*:\s*\n?([A-ZÁÉÍÓÚÑ]{2,}(?:\s+[A-ZÁÉÍÓÚÑ]{2,}){1,5})/);
+            if (byLabel && !/IDENTIFICACION|SEXO|ORDEN/i.test(byLabel[1])) {
+                candidates.push(byLabel[1]);
+            }
+
+            // Toma el primer candidato válido (≥2 palabras, sin dígitos)
+            for (const c of candidates) {
+                const clean = c.trim().replace(/\s+/g, ' ');
+                if (clean.split(' ').length >= 2 && !/\d/.test(clean)) {
+                    return clean
+                        .toLowerCase()
+                        .replace(/\b\p{L}/gu, ch => ch.toUpperCase());
+                }
+            }
+            return null;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // MOTOR DE EXTRACCIÓN — formato laboratorio HGGB
+        // Reglas confirmadas con PDF real:
+        //  - Valores vienen en ×10³ → multiplicar PLT, GB, RAN × 1000
+        //  - Anclar por ETIQUETA + UNIDAD, no por posición
+        //  - RAN se ancla al rango de referencia fijo (2.00 - 8.00)
+        //  - Asteriscos (* / **) = flags fuera de rango → ignorar
+        //  - Valores "<X" se conservan literales (ej: GB <50, Alb <0,5)
+        // ═══════════════════════════════════════════════════════════
+
+        // Normaliza el texto: colapsa espacios, respeta saltos de línea útiles
+        function normalizeText(raw) {
+            return raw
+                .replace(/\u00A0/g, ' ')      // NBSP → espacio
+                .replace(/[ \t]+/g, ' ')       // espacios múltiples → uno
+                .replace(/ ?\n ?/g, '\n');     // limpia bordes de saltos
+        }
+
+        // Convierte "10.5"/"143.0"/"1.00" a formato de salida con coma decimal,
+        // quitando ceros finales redundantes: 143.0→143, 1.00→1, 4.30→4,3, 11.5→11,5
+        function toComma(str) {
+            let s = String(str);
+            if (s.includes('.') || s.includes(',')) {
+                s = s.replace(',', '.');
+                // Quita ceros finales y punto si queda entero
+                s = s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+                s = s.replace('.', ',');
+            }
+            return s;
+        }
+
+        // Limpia asteriscos y espacios de un token numérico capturado
+        function cleanNum(str) {
+            return str.replace(/\*/g, '').trim();
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // EXÁMENES RECHAZADOS (hemolizada, coagulada, insuficiente, etc.)
+        // Si el examen dice "RECHAZADO" (o similar), no hay valor: el motor no debe
+        // tomar el rango de referencia. Se marca "(rech)" y se descarta lo capturado.
+        //   HGGB: el resultado va ANTES de la etiqueta → se mira el tramo previo.
+        //   Andes: el resultado va DESPUÉS de la etiqueta → se mira el tramo siguiente.
+        // El tramo se corta en la etiqueta del examen vecino (palabra en mayúsculas).
+        // ═══════════════════════════════════════════════════════════════
+        // Gatillo: solo "RECHAZ…" o "NO PROCESAD…". La nota suelta "Muestra hemolizada" NO basta,
+        // porque el laboratorio la repite entre exámenes y contaminaría al examen vecino.
+        const REJ_RE = /RECHAZ|NO\s+PROCESAD/i;
+        const REJ_WORDS = new Set(['RECHAZADO', 'RECHAZADA', 'RECHAZADOS', 'RECHAZADAS', 'MUESTRA',
+            'HEMOLIZADA', 'COAGULADA', 'INSUFICIENTE', 'LIPEMICA', 'LIPÉMICA', 'INADECUADA',
+            'ICTERICA', 'ICTÉRICA', 'PROCESADA', 'PROCESADO']);
+
+        function rejectedNear(t, idx, len, dir) {
+            let win;
+            if (dir === 'before') {
+                win = t.slice(Math.max(0, idx - 90), idx);
+                // cortar en la última palabra en mayúsculas que no sea parte del rechazo
+                let cut = 0;
+                const re = /[A-ZÁÉÍÓÚÑ]{3,}/g;
+                let m;
+                while ((m = re.exec(win)) !== null) {
+                    if (!REJ_WORDS.has(m[0])) cut = m.index + m[0].length;
+                }
+                win = win.slice(cut);
+            } else {
+                win = t.slice(idx + len, idx + len + 90);
+                // cortar en la primera palabra en mayúsculas (siguiente examen) que no sea rechazo
+                const re = /[A-ZÁÉÍÓÚÑ]{3,}/g;
+                let m;
+                while ((m = re.exec(win)) !== null) {
+                    if (!REJ_WORDS.has(m[0])) { win = win.slice(0, m.index); break; }
+                }
+            }
+            return REJ_RE.test(win);
+        }
+
+        // labels: { campo: regex de etiqueta }. dir: 'before' (HGGB) | 'after' (Andes)
+        function markRejected(t, examenMap, labels, dir) {
+            if (!REJ_RE.test(t)) return;
+            for (const [field, lbl] of Object.entries(labels)) {
+                const re = new RegExp(lbl, 'gi');
+                let m;
+                while ((m = re.exec(t)) !== null) {
+                    if (rejectedNear(t, m.index, m[0].length, dir)) {
+                        examenMap.set(field, { raw: '(rech)', mult: false, dash: true, rech: true });
+                        break;
+                    }
+                    if (m[0].length === 0) re.lastIndex++;
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // EXTRACTOR ANDES SALUD (Clínica Andes Salud - Concepción)
+        // Formato distinto a HGGB:
+        //   Bioquímica: "ETIQUETA unidad rango [fecha histVal] F. [*] ACTUAL"
+        //     → el valor ACTUAL es el último número, tras "F."
+        //   Hemograma: neutrófilos absolutos vienen directos ("9,038 mm3" = 9038)
+        //     Plaquetas/Leucocitos en X1000/mm3 → multiplicar ×1000
+        // ═══════════════════════════════════════════════════════════════
+        function extractExamensAndes(text) {
+            const t = normalizeText(text);
+            const examenMap = new Map();
+
+            // Helper: captura el valor ACTUAL de un examen bioquímico de Andes.
+            // Andes tiene DOS formatos de posición del valor actual vs histórico:
+            //   Formato A: "ETIQUETA unidad rango  FECHA HIST  F. ACTUAL"  (actual tras F.)
+            //   Formato B: "ETIQUETA unidad rango  ACTUAL  FECHA HIST  F."  (actual antes de fecha)
+            // Regla robusta: el HISTÓRICO siempre viene pegado a una fecha dd/mm/aaaa.
+            // El ACTUAL es el número que NO está junto a una fecha.
+            // Estrategia: tomar la ventana tras la etiqueta hasta "F." (o un poco más),
+            // quitar el rango de referencia, y de los números restantes elegir el que
+            // no sea parte de "fecha histórico".
+            function bioqAndes(field, labelRegex, opts = {}) {
+                // Captura una ventana amplia tras la etiqueta, hasta un terminador.
+                // Terminadores: F., Método, "Concentración"/"Interpretación" (texto PCT),
+                // o el inicio del siguiente examen conocido.
+                const winRe = new RegExp(
+                    labelRegex + '\\s+([\\s\\S]{0,100}?)(?:F\\.|M[eè]todo|Concentraci[óo]n|Interpretaci[óo]n|$)',
+                    'i'
+                );
+                const wm = t.match(winRe);
+                if (!wm) return false;
+                let win = wm[1];
+
+                // 2) DOS FORMATOS de Andes para actual vs histórico:
+                //    Formato A: "rango FECHA HIST F. ACTUAL"  → actual va DESPUÉS de "F."
+                //    Formato B: "rango ACTUAL FECHA HIST F."  → no hay número tras "F."
+                //    Estrategia: PRIMERO intentar el número tras "F." (Formato A). Si existe,
+                //    ése es el actual. Si no hay número tras "F.", aplicar Formato B:
+                //    primer número tras el rango, saltando fechas.
+                let actual = null;
+
+                // Intento Formato A: número inmediatamente tras "F." (posible "*" y espacios)
+                const afterF = t.match(new RegExp(
+                    labelRegex + '[\\s\\S]{0,110}?F\\.\\s*\\*?\\s*(-?<?\\d+[.,]?\\d*)', 'i'
+                ));
+                if (afterF) {
+                    actual = afterF[1];
+                } else {
+                    // Formato B: limpiar rango/unidades y tomar primer número que no sea fecha
+                    let limpio = win;
+                    limpio = limpio.replace(/ml\/min\/1[.,]73\s*m?2?/gi, ' ');
+                    if (opts.lacticoAndes) {
+                        limpio = limpio.replace(/Venoso:\s*[\d.,\s-]*Arterial:\s*[\d.,\s-]*/i, ' ');
+                    }
+                    limpio = limpio.replace(/-?\d+[.,]?\d*\s*-\s*-?\d+[.,]?\d*/, ' ');
+                    limpio = limpio.replace(/Mayor\s+a\s+\d+/i, ' ');
+                    limpio = limpio.replace(/Normal\s+hasta[\s\S]*?(?=\d{1,2}\/|\d|$)/i, ' ');
+                    const tokens = limpio.match(/\d{1,2}\/\d{1,2}\/\d{2,4}|-?<?\d+[.,]?\d*/g) || [];
+                    for (const tok of tokens) {
+                        if (/\//.test(tok)) continue;
+                        actual = tok;
+                        break;
+                    }
+                }
+
+                if (actual) {
+                    examenMap.set(field, { raw: cleanNum(actual), mult: !!opts.mult, pct: !!opts.pct });
+                    return true;
+                }
+                return false;
+            }
+
+            // ---- PERFIL LIPÍDICO ----
+            bioqAndes('CT', 'COLESTEROL(?!\\s+(?:HDL|LDL))');   // Colesterol total (excluye HDL/LDL)
+            bioqAndes('HDL', 'COLESTEROL\\s+HDL');
+            bioqAndes('TG', 'TRIGLICERIDOS');
+            bioqAndes('LDL', 'COLESTEROL\\s+LDL');
+
+            // ---- BIOQUÍMICA (valor actual tras "F.") ----
+            bioqAndes('BT', 'B\\.\\s*TOTAL');
+            bioqAndes('BD', 'B\\.\\s*DIRECTA');
+            bioqAndes('FA', 'FOSF\\.\\s*ALCALINAS');
+            bioqAndes('GOT', '(?:ASAT\\/GOT|GOT)');
+            bioqAndes('GPT', '(?:ALAT\\/GPT|GPT)');
+            bioqAndes('GGT', 'GGT');
+            bioqAndes('Alb', 'ALBUMINA');
+            bioqAndes('Na', 'SODIO');
+            bioqAndes('K', 'POTASIO');
+            bioqAndes('Cl', 'CLORO');
+            bioqAndes('Crea', 'CREATININEMIA');
+            bioqAndes('AU', 'AC\\.\\s*URICO');
+            bioqAndes('BUN', '\\bBUN\\b(?!\\s*UREA)');   // BUN, no "BUN UREA"
+            bioqAndes('Mg', 'MAGNESIO');
+            bioqAndes('CKMB', 'CK[- ]?MB');
+            bioqAndes('LDH', '\\bLDH\\b');
+            bioqAndes('PCT', 'PROCALCITONINA');
+            bioqAndes('Ferritina', 'FERRITINA');
+            bioqAndes('Lactato', 'AC\\.?\\s*LACTICO', { lacticoAndes: true });
+            // Calcio: total (nc) NO debe calzar con "calcio iónico".
+            bioqAndes('Ca(nc)', 'CALCIO(?!\\s+I[ÓO]N)');
+            // Calcio iónico medido y corregido (pH 7,4 / calculado), en gases o sueltos
+            bioqAndes('Ca(i)', '(?:CALCIO\\s+I[ÓO]NICO|Ca\\s*\\+\\+|Ca\\s+i[óo]nico)(?!\\s*(?:CORREG|CALCUL|NORMALIZ|\\(|A\\s+PH|PH\\b|7[.,]4))');
+            bioqAndes('Ca(i)c', '(?:CALCIO\\s+I[ÓO]NICO|Ca\\s*\\+\\+|Ca\\s+i[óo]nico)\\s*(?:CORREGIDO|CALCULADO|NORMALIZADO|\\(\\s*(?:A\\s+)?PH\\s*7[.,]4\\s*\\)|A\\s+PH\\s*7[.,]4|PH\\s*7[.,]4)');
+            bioqAndes('P', 'FOSFORO');
+            bioqAndes('Gluc', 'GLICEMIA');
+            bioqAndes('PCR', 'PROTEINA\\s+C\\s+REACTIVA\\s*\\(PCR\\)');
+            bioqAndes('VFGe', '\\bVFG\\b');
+            bioqAndes('HbA1C', 'HbA1c', { pct: true });
+
+            // Urea (no está en lista fija HGGB, pero Andes la trae; se incluye como "Urea")
+            bioqAndes('Urea', '\\bUREA\\b');
+
+            // ---- COAGULACIÓN ----
+            bioqAndes('Fibri', 'FIBRINOGENO');
+            // TP %: "PORCENTAJE % 70,00 - 110,00 [fecha hist] F. ACTUAL"
+            bioqAndes('TP %', 'PORCENTAJE');
+            // TTPK (equivale a TTPA): "TTPK seg. ... F.05/12/2017 ACTUAL"
+            bioqAndes('TTPA', 'TTPK');
+
+            // ---- HEMOGRAMA ----
+            // Formato Andes: valores dispersos. Hb, Leucocitos, Plaquetas.
+            // Hemoglobina: "Hemoglobina ... g/dl ... 15.6" — el valor actual del hemograma
+            //   aparece en el bloque de valores. Se ancla por unidad g/dl del hemograma.
+            // Dado el desorden, se usa la fórmula diferencial para el absoluto directo.
+
+            // Neutrófilos absolutos: "9,038 mm3" en la fila Absoluto (coma = separador de miles)
+            // Se toma el valor de la columna Neutrófilos. La fila absoluto tiene 8 valores:
+            //   Eosinófilos Basófilos Mielocitos Juveniles Baciloformes Neutrófilos Linfocitos Monocitos
+            const absRow = t.match(/Absoluto[\s\S]{0,400}?((?:[\d,]+\s*mm3\s*){6,8})/i);
+            if (absRow) {
+                const nums = absRow[1].match(/[\d,]+(?=\s*mm3)/g);
+                if (nums && nums.length >= 6) {
+                    // Neutrófilos = índice 5 (6º valor: Eo,Ba,Mie,Juv,Bac,NEU)
+                    const neu = nums[5].replace(/,/g, '');  // "9,038" → "9038"
+                    examenMap.set('RAN', { raw: neu, mult: false });
+                }
+            }
+
+            // Hb, GB, PLT: buscar en la secuencia de valores del hemograma.
+            // El bloque tiene: Hcto Hb Eritrocitos Leucocitos Plaquetas VCM HCM CHCM
+            // seguidos de valores. Se anclan por sus unidades características.
+            // Leucocitos y Plaquetas: X1000/mm3 → ×1000
+            // Estrategia: capturar la tabla de valores tras los encabezados.
+            // Recuento de Leucocitos (X1000/mm3) y Plaquetas (X1000/mm3)
+            const hemoBlock = t.match(/HEMOGRAMA[\s\S]{0,600}/i);
+            if (hemoBlock) {
+                const hb = hemoBlock[0];
+                // Secuencia de valores: "45.7 29.8 pg % (28-34)(35,00-52.0) 5.23 15.6 87.4 34.1 12.73 238"
+                // Extraer los valores numéricos principales (tras los rangos de referencia)
+                // Buscar patrón: 5.23 (erit) 15.6 (Hb) 87.4 (VCM) 34.1 (CHCM) 12.73 (leuco) 238 (plaq)
+                const valSeq = hb.match(/\)\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+(\d+)\b/);
+                if (valSeq) {
+                    // valSeq: [_, eritrocitos, Hb, VCM, CHCM, leucocitos, plaquetas]
+                    examenMap.set('Hb', { raw: cleanNum(valSeq[2]), mult: false });
+                    examenMap.set('GB', { raw: cleanNum(valSeq[5]), mult: true });
+                    examenMap.set('PLT', { raw: cleanNum(valSeq[6]), mult: true });
+                }
+            }
+
+            // ---- GASES SANGUÍNEOS (Andes) ----
+            // Mismo doble formato de valor actual/histórico que la bioquímica.
+            // Se reutiliza bioqAndes para robustez.
+            let tipoGas = null;
+            if (/GASES\s+SANGUINEOS/i.test(t)) {
+                const esArt = /GASES\s+SANGUINEOS\s+ARTERIAL/i.test(t);
+                tipoGas = esArt ? 'GSA' : 'GSV';
+
+                // pH y HCO3 siempre (venoso y arterial)
+                bioqAndes('pH', '\\bPH\\b');
+                bioqAndes('HCO3', 'HCO3');
+                if (esArt) {
+                    bioqAndes('pCO2', 'pCO2');
+                    bioqAndes('pO2', 'pO2');
+                    bioqAndes('BE', 'Exceso\\s+de\\s+base');
+                    bioqAndes('SatO2', 'SO2%?');
+                    bioqAndes('TCO2', 'CO2\\s+Total');
+                }
+                // Venoso: solo pH y HCO3 (según tu regla)
+            }
+
+            // ---- RECHAZADOS (Andes: el resultado va después de la etiqueta) ----
+            markRejected(t, examenMap, {
+                'CT': 'COLESTEROL(?!\\s+(?:HDL|LDL))', 'HDL': 'COLESTEROL\\s+HDL', 'LDL': 'COLESTEROL\\s+LDL',
+                'TG': 'TRIGLICERIDOS', 'BT': 'B\\.\\s*TOTAL', 'BD': 'B\\.\\s*DIRECTA', 'FA': 'FOSF\\.\\s*ALCALINAS',
+                'GOT': '(?:ASAT\\/GOT|GOT\\b)', 'GPT': '(?:ALAT\\/GPT|GPT\\b)', 'GGT': '\\bGGT\\b', 'Alb': 'ALBUMINA',
+                'Na': 'SODIO', 'K': 'POTASIO', 'Cl': 'CLORO', 'Crea': 'CREATININEMIA', 'AU': 'AC\\.\\s*URICO',
+                'BUN': '\\bBUN\\b', 'Urea': '\\bUREA\\b', 'Mg': 'MAGNESIO', 'CKMB': 'CK[- ]?MB', 'LDH': '\\bLDH\\b',
+                'PCT': 'PROCALCITONINA', 'PCR': 'PROTEINA\\s+C\\s+REACTIVA', 'Ferritina': 'FERRITINA',
+                'Lactato': 'AC\\.?\\s*LACTICO', 'Ca(nc)': 'CALCIO(?!\\s+I[ÓO]N)', 'P': 'FOSFORO', 'Gluc': 'GLICEMIA',
+                'VFGe': '\\bVFG\\b', 'HbA1C': 'HbA1c', 'Fibri': 'FIBRINOGENO', 'TP %': 'PORCENTAJE', 'TTPA': 'TTPK',
+                'Hb': 'Hemoglobina', 'GB': 'Recuento\\s+de\\s+Leucocitos', 'PLT': 'Recuento\\s+de\\s+Plaquetas',
+            }, 'after');
+
+            // ---- CALCIO corregido por albúmina (Andes) ----
+            // Ca(c) = Ca + 0.8 × (4.0 − albúmina). Se muestra junto al Ca(nc) crudo.
+            if (examenMap.has('Ca(nc)') && examenMap.has('Alb') && !examenMap.has('Ca(i)')) {
+                const caRaw = examenMap.get('Ca(nc)').raw;
+                const albRaw = examenMap.get('Alb').raw;
+                if (!caRaw.startsWith('<') && !albRaw.startsWith('<')) {
+                    const ca = parseFloat(caRaw.replace(',', '.'));
+                    const alb = parseFloat(albRaw.replace(',', '.'));
+                    if (!isNaN(ca) && !isNaN(alb)) {
+                        const caC = ca + 0.8 * (4.0 - alb);
+                        const caCstr = (Math.round(caC * 10) / 10).toString().replace('.', ',');
+                        examenMap.set('Ca(c)', { raw: caCstr, mult: false });
+                    }
+                }
+            }
+
+            // ---- FECHA (Toma Muestra) ----
+            let date = null;
+            const dm = t.match(/Toma\s+Muestra:\s*(\d{1,2})\/(\d{1,2})\/\d{4}/i);
+            if (dm) {
+                date = `${dm[1].padStart(2, '0')}.${dm[2].padStart(2, '0')}`;
+            } else {
+                const now = new Date();
+                date = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
+            }
+
+            // ---- ORDEN de aparición ----
+            const labelForPos = {
+                'CT': 'COLESTEROL\\s+mg', 'HDL': 'COLESTEROL\\s+HDL', 'TG': 'TRIGLICERIDOS',
+                'LDL': 'COLESTEROL\\s+LDL', 'HbA1C': 'HbA1c',
+                'Hb': 'Hemoglobina', 'PLT': 'Recuento de Plaquetas', 'GB': 'Recuento de Leucocitos',
+                'RAN': 'Neutr[óo]filos', 'BT': 'B\\.\\s*TOTAL', 'BD': 'B\\.\\s*DIRECTA',
+                'FA': 'FOSF', 'GOT': '(?:ASAT\\/GOT|GOT)', 'GPT': '(?:ALAT\\/GPT|GPT)', 'GGT': 'GGT',
+                'Alb': 'ALBUMINA', 'Na': 'SODIO', 'K': 'POTASIO', 'Cl': 'CLORO',
+                'Crea': 'CREATININEMIA', 'AU': 'AC\\.\\s*URICO',
+                'BUN': 'BUN', 'Urea': 'UREA', 'Mg': 'MAGNESIO', 'CKMB': 'CK[- ]?MB',
+                'Lactato': 'LACTICO', 'Ca(nc)': 'CALCIO(?!\\s+I[ÓO]N)', 'Ca(c)': 'CALCIO(?!\\s+I[ÓO]N)', 'P': 'FOSFORO',
+                'Ca(i)': '(?:CALCIO\\s+I[ÓO]NICO|Ca\\s*\\+\\+|Ca\\s+i[óo]nico)',
+                'Ca(i)c': '(?:CALCIO\\s+I[ÓO]NICO|Ca\\s*\\+\\+|Ca\\s+i[óo]nico)\\s*(?:CORREG|CALCUL|NORMALIZ|\\(|A\\s+PH|PH\\s*7)',
+                'Gluc': 'GLICEMIA', 'PCR': 'PROTEINA C REACTIVA', 'PCT': 'PROCALCITONINA',
+                'Ferritina': 'FERRITINA', 'LDH': 'LDH', 'VFGe': 'VFG',
+                'TP %': 'PORCENTAJE', 'TTPA': 'TTPK', 'Fibri': 'FIBRINOGENO',
+                'pH': 'GASES SANGUINEOS[\\s\\S]{0,20}PH', 'pCO2': 'pCO2', 'pO2': 'pO2',
+                'HCO3': 'HCO3', 'BE': 'Exceso de base', 'SatO2': 'SO2', 'TCO2': 'CO2 Total',
+            };
+            const order = {};
+            for (const field of examenMap.keys()) {
+                const lbl = labelForPos[field];
+                const m = lbl ? t.match(new RegExp(lbl, 'i')) : null;
+                order[field] = m ? m.index : Number.MAX_SAFE_INTEGER;
+            }
+            // Ca(c) justo tras Ca(nc)
+            if (order['Ca(c)'] !== undefined && order['Ca(nc)'] !== undefined) {
+                order['Ca(c)'] = order['Ca(nc)'] + 0.5;
+            }
+
+            return { date, examenMap, order, tipoGas };
+        }
+
+        function extractExamens(text) {
+            const lab = detectLab(text);
+            if (lab === 'andes') return extractExamensAndes(text);
+            return extractExamensHGGB(text);
+        }
+
+        function extractExamensHGGB(text) {
+            const t = normalizeText(text);
+            const examenMap = new Map();   // campo → { raw: string, mult: bool }
+
+            // ═══════════════════════════════════════════════════════════
+            // ESTRUCTURA REAL del texto extraído por PDF.js (laboratorio HGGB):
+            // El VALOR PRECEDE a la etiqueta, con rango y unidad intercalados.
+            //
+            //   Hemograma:     "6.8 HEMOGLOBINA g/dL 13.00 - 17.50 **"
+            //                  → VALOR ETIQUETA unidad rango [asteriscos]
+            //
+            //   Bioquímica:    "137.0 136.0 - 145.0 mEq/L SODIO"
+            //                  → VALOR rango unidad ETIQUETA
+            //   o bien:        "3.90 mg/dL FOSFORO"  (sin rango visible)
+            //                  → VALOR unidad ETIQUETA
+            //
+            //   Enzimas:       "416 46 - 116 U/L FOSFATASA ALCALINA TOTAL *"
+            //                  → VALOR rango unidad ETIQUETA [asterisco]
+            //
+            //   RAN:           "*0.30 (2.00 - 8.00)" → valor ANTES del rango fijo
+            // ═══════════════════════════════════════════════════════════
+
+            // ---- HEMOGRAMA: dos formatos posibles ----
+            // (a) Hemograma normal:  "6.8 HEMOGLOBINA g/dL"  → VALOR ETIQUETA unidad
+            // (b) Perfil hematológico: "8.3 12.30 - 15.30 g/dL HEMOGLOBINA" → VALOR rango unidad ETIQUETA
+            //     (mismo layout que bioquímica; la etiqueta va al final)
+
+            // Hb: intenta formato (a); si no, formato (b)
+            let hb = t.match(/(<?\d+[.,]?\d*)\s+HEMOGLOBINA\s+g\/dL/i);
+            if (!hb) hb = t.match(/(<?\d+[.,]?\d*)\s+[\d.,\s\-]*g\/dL\s+HEMOGLOBINA/i);
+            if (hb) examenMap.set('Hb', { raw: cleanNum(hb[1]), mult: false });
+
+            // PLT: formato (a) o (b). Excluye VPM (unidad fL, no 10^3)
+            let plt = t.match(/(<?\d+[.,]?\d*)\s+PLAQUETAS\s+10\^?3/i);
+            if (!plt) plt = t.match(/(<?\d+[.,]?\d*)\s+[\d.,\s\-]*10\^?3\s*cel\/uL\s+PLAQUETAS/i);
+            if (plt) examenMap.set('PLT', { raw: cleanNum(plt[1]), mult: true });
+
+            // GB: formato (a) o (b)
+            let gb = t.match(/(<?\d+[.,]?\d*)\s+LEUCOCITOS\s+10\^?3/i);
+            if (!gb) gb = t.match(/(<?\d+[.,]?\d*)\s+[\d.,\s\-]*10\^?3\s*cel\/uL\s+LEUCOCITOS/i);
+            if (gb) examenMap.set('GB', { raw: cleanNum(gb[1]), mult: true });
+
+            // RAN: número inmediatamente ANTES del rango fijo de neutrófilos (2.00 - 8.00).
+            //      Casos cuando NO hay valor de neutrófilos absolutos:
+            //        - Perfil hematológico (no mide diferencial) → "ND" (no disponible)
+            //        - "Frotis pendiente" → "(P)" (pendiente de análisis, no ausente)
+            //        - "Sin diferencial" / aplasia → "-"
+            const esPerfilHemato = /PERFIL\s+HEMATOLOGICO/i.test(t);
+            const frotisPendiente = /FROTIS\s+PENDIENTE/i.test(t);
+
+            if (/F[ÓO]RMULA\s+DIFERENCIAL/i.test(t)) {
+                const ran = t.match(/\*?(\d+[.,]?\d*)\s*\(\s*2[.,]00\s*-\s*8[.,]00\s*\)/i);
+                if (ran) {
+                    examenMap.set('RAN', { raw: cleanNum(ran[1]), mult: true });
+                } else if (frotisPendiente) {
+                    examenMap.set('RAN', { raw: '(P)', mult: false, dash: true });
+                } else {
+                    examenMap.set('RAN', { raw: '-', mult: false, dash: true });
+                }
+            } else if (esPerfilHemato) {
+                examenMap.set('RAN', { raw: 'ND', mult: false, dash: true });
+            } else if (frotisPendiente) {
+                examenMap.set('RAN', { raw: '(P)', mult: false, dash: true });
+            }
+            // Si no hay fórmula ni perfil ni frotis pendiente pero sí hemograma,
+            // el "-" por defecto lo añade buildDataLine.
+
+            // Blastos: en la fila %, el valor precede al rango. Columna BLASTOS suele ir vacía.
+            //          Se ancla buscando un valor de blastos explícito solo si existe.
+            //          (En todos los casos vistos viene vacío; se omite si no hay match claro.)
+
+            // ---- BIOQUÍMICA / COAGULACIÓN: "VALOR ... unidad ETIQUETA" ----
+            // El valor es el PRIMER número de la secuencia (antes del rango).
+            // Estrategia: capturar el número al inicio, saltar rango (n - n) y unidad,
+            // hasta llegar a la etiqueta. Se ancla por la etiqueta que va al FINAL.
+            //
+            // Helper: construye regex "VALOR [rango] UNIDAD ETIQUETA".
+            // Captura el primer token numérico (posible <X), luego contenido no-etiqueta,
+            // luego la etiqueta literal.
+            const V = '(<?\\d+[.,]?\\d*)';                    // valor capturado (posible <)
+            // GAP = rango de referencia opcional que sigue al valor. Puede empezar con
+            // <, <=, > (ej. "<34", "<=0.33") o ser "n - n" (ej. "10 - 49"). Debe consumirse
+            // ENTERO para que el valor capturado no sea el rango por error.
+            const GAP = '(?:\\s+(?:<=?|>=?)?\\s*[\\d.,]+(?:\\s*-\\s*[\\d.,]+)?)?';
+            const U = '\\s+(?:mg\\/dL|mEq\\/L|mmol\\/L|U\\/L|g\\/dL|ng\\/mL|pg\\/mL|ng\\/L|%|Segundos|10\\^?3[^\\s]*)';
+
+            // Etiquetas que van al FINAL de la secuencia (valor precede).
+            // El orden importa: etiquetas más específicas/largas primero.
+            const bioqAfter = {
+                'BT':   'BILIRRUBINA\\s+TOTAL',
+                'BD':   'BILIRRUBINA\\s+DIRECTA',
+                'BI':   'BILIRRUBINA\\s+INDIRECTA',
+                'FA':   'FOSFATASA\\s+ALCALINA(?:\\s+TOTAL)?',
+                'GGT':  'GAMMA\\s+GLUTAMIL\\s+TRANSFERASA(?:\\s*\\(GGT\\))?',
+                'GOT':  'GOT(?:\\s*-\\s*AST)?',
+                'GPT':  'GPT(?:\\s*-\\s*ALT)?',
+                'Alb':  'ALB[UÚ]MINA',
+                'Na':   'SODIO',
+                'K':    'POTASIO',
+                'Cl':   'CLORO',
+                'Crea': 'CREATININA',
+                'VFGe': 'VELOCIDAD\\s+DE\\s+FILTRACION\\s+GLOMERULAR',
+                'Ca(nc)': 'CALCIO(?!\\s+I[ÓO]N)',     // total, nunca el iónico
+                'P':    'F[ÓO]SFORO',
+                'Gluc': 'GLUCOSA',
+                'AU':   '[ÁA]CIDO\\s+[ÚU]RICO',
+                'Mg':   'MAGNESIO',
+                'LDH':  '(?:DESHIDROGENASA\\s+LACTICA\\s*\\(LDH\\)|LDH)',
+                'PCT':  'PROCALCITONINA',
+                'PCR':  'PROTEINA\\s+C\\s+REACTIVA',
+                'Fibri':'FIBRINOGENO',
+                'BUN':  'BUN',
+                'Lactato': 'LACTATO',
+                'NT-proBNP': '(?:NT[- ]?proBNP|PRO[- ]?BNP|BNP)',
+                'Tn':   '(?:TROPONINA(?:\\s+[TI])?(?:\\s+ULTRASENSIBLE|\\s+HS)?)',
+                'CK':   '(?:CREATIN[A-Z]*\\s+[QK]INASA(?:\\s+TOTAL)?|CK\\s+TOTAL|CPK)',
+                'CKMB': '(?:CK[- ]?MB|CREATIN[A-Z]*\\s+[QK]INASA\\s+MB)',
+            };
+
+            for (const [field, label] of Object.entries(bioqAfter)) {
+                // Patrón: VALOR [rango] unidad ETIQUETA
+                // Para VFGe no hay unidad (viene "88.4 VELOCIDAD..."), se maneja aparte abajo.
+                const re = new RegExp(V + GAP + U + '\\s+' + label + '\\b', 'i');
+                const m = t.match(re);
+                if (m) examenMap.set(field, { raw: cleanNum(m[1]), mult: false });
+            }
+
+            // VFGe: caso especial — "88.4 VELOCIDAD DE FILTRACION GLOMERULAR" (sin unidad ni rango)
+            if (!examenMap.has('VFGe')) {
+                const vfg = t.match(/(\d+[.,]?\d*)\s+VELOCIDAD\s+DE\s+FILTRACION\s+GLOMERULAR/i);
+                if (vfg) examenMap.set('VFGe', { raw: cleanNum(vfg[1]), mult: false });
+            }
+
+            // LDH: caso especial — "106 120 - 246 U/L DESHIDROGENASA LACTICA (LDH)"
+            //      Los paréntesis de (LDH) requieren un patrón dedicado.
+            if (!examenMap.has('LDH')) {
+                const ldh = t.match(/(\d+[.,]?\d*)\s+[\d.,\s\-]*U\/L\s+DESHIDROGENASA\s+LACTICA/i);
+                if (ldh) examenMap.set('LDH', { raw: cleanNum(ldh[1]), mult: false });
+            }
+
+            // BUN: caso especial — "24.00 9.0 - 23.0 mg/dL BUN" pero también hay UREMIA antes.
+            //      El patrón general ya lo captura; se refuerza aquí si falló.
+            if (!examenMap.has('BUN')) {
+                const bunM = t.match(/(\d+[.,]?\d*)\s+[\d.,\s\-]*\s*mg\/dL\s+BUN\b/i);
+                if (bunM) examenMap.set('BUN', { raw: cleanNum(bunM[1]), mult: false });
+            }
+
+            // BI: bilirrubina indirecta. Formato especial — es un cálculo SIN unidad:
+            //     "0.31 BILIRRUBINA INDIRECTA" (valor pegado antes de la etiqueta).
+            //     Útil en hemólisis. Si tiene valor, capturarlo; si no (nota "cálculo no
+            //     procede"), marcar "BI -".
+            if (!examenMap.has('BI')) {
+                const biVal = t.match(/(<?\d+[.,]\d+)\s+BILIRRUBINA\s+INDIRECTA/i);
+                if (biVal) {
+                    examenMap.set('BI', { raw: cleanNum(biVal[1]), mult: false });
+                } else if (/BILIRRUBINA\s+INDIRECTA/i.test(t)) {
+                    examenMap.set('BI', { raw: '-', mult: false, dash: true });
+                }
+            }
+
+            // TP %: en coagulación es el "PORCENTAJE" del tiempo de protrombina.
+            //   Formato real: "110 70 - 120 % PORCENTAJE" (valor antes del rango 70-120).
+            //   Se ancla a "% PORCENTAJE" tomando el número antes del rango.
+            const tpPct = t.match(/(\d+[.,]?\d*)\s+[\d.,\s\-]*%\s+PORCENTAJE/i);
+            if (tpPct) examenMap.set('TP %', { raw: cleanNum(tpPct[1]), mult: false });
+
+            // TTPA: "26.6 25.1 - 36.5 Segundos TIEMPO PARCIAL DE TROMBOPLASTINA"
+            const ttpa = t.match(/(\d+[.,]?\d*)\s+[\d.,\s\-]*Segundos\s+TIEMPO\s+PARCIAL\s+DE\s+TROMBOPLASTINA/i);
+            if (ttpa) examenMap.set('TTPA', { raw: cleanNum(ttpa[1]), mult: false });
+
+            // ═══════════════════════════════════════════════════════════
+            // GASES EN SANGRE (arterial / venoso)
+            //   Arterial → pH, pCO2, pO2, HCO3, BE, TCO2, SatO2, FiO2 (+ electrolitos si hay)
+            //   Venoso o sin etiqueta → solo pH, HCO3 (+ electrolitos si hay)
+            //   Se OMITE todo lo "corregido", índices, presión barométrica y temperatura.
+            //   Formato extraído: "VALOR [rango] unidad ETIQUETA".
+            // ═══════════════════════════════════════════════════════════
+            if (/GASES\s+EN\s+SANGRE/i.test(t)) {
+                const esArterial = /ARTERIAL/i.test(t);   // si no dice Arterial → venoso
+
+                // pH: valor antes del rango, anclado a " pH " pero NO "pH CORREGIDO".
+                //     Se toma el que va seguido del rango 7.xx - 7.xx.
+                const phG = t.match(/(\d[.,]\d+)\s+\d[.,]\d+\s*-\s*\d[.,]\d+\s+pH\b/i);
+                if (phG) examenMap.set('pH', { raw: cleanNum(phG[1]), mult: false });
+
+                // HCO3: "27.7 21 - 28 mmol/L BICARBONATO"
+                const hco3 = t.match(/(\d+[.,]?\d*)\s+[\d.,\s\-]*mmol\/L\s+BICARBONATO/i);
+                if (hco3) examenMap.set('HCO3', { raw: cleanNum(hco3[1]), mult: false });
+
+                if (esArterial) {
+                    // pCO2: "39 35 - 48 mmHg pCO2". El valor va seguido del rango "NN - NN".
+                    //   Se exige que tras el valor venga un rango (dos números con guion) para
+                    //   no capturar un dígito suelto. \b evita casar dentro de otro número.
+                    const pco2 = t.match(/\b(\d+[.,]?\d*)\s+\d+\s*-\s*\d+\s+mmHg\s+pCO2\b/i);
+                    if (pco2) examenMap.set('pCO2', { raw: cleanNum(pco2[1]), mult: false });
+
+                    // pO2: "103 83 - 108 mmHg pO2"
+                    const po2 = t.match(/\b(\d+[.,]?\d*)\s+\d+\s*-\s*\d+\s+mmHg\s+pO2\b/i);
+                    if (po2) examenMap.set('pO2', { raw: cleanNum(po2[1]), mult: false });
+
+                    // BE: "3.7 -2 a 3 mmol/L EXCESO DE BASE" (rango usa "a")
+                    const be = t.match(/(-?\d+[.,]?\d*)\s+-?\d+\s*a\s*-?\d+\s*mmol\/L\s+EXCESO\s+DE\s+BASE/i);
+                    if (be) examenMap.set('BE', { raw: cleanNum(be[1]), mult: false });
+
+                    // TCO2: "28.9 19 - 24 mmol/L CO2 TOTAL"
+                    const tco2 = t.match(/\b(\d+[.,]?\d*)\s+\d+\s*-\s*\d+\s+mmol\/L\s+CO2\s+TOTAL/i);
+                    if (tco2) examenMap.set('TCO2', { raw: cleanNum(tco2[1]), mult: false });
+
+                    // SatO2: "98 % SATURACION DE O2 CALCULADA"
+                    const sat = t.match(/(\d+[.,]?\d*)\s+%\s+SATURACION\s+DE\s+O2/i);
+                    if (sat) examenMap.set('SatO2', { raw: cleanNum(sat[1]), mult: false });
+
+                    // FiO2: "32 % FIO2"
+                    const fio2 = t.match(/(\d+[.,]?\d*)\s+%\s+FIO2/i);
+                    if (fio2) examenMap.set('FiO2', { raw: cleanNum(fio2[1]), mult: false });
+                }
+                // Electrolitos en gases (Na/K/Cl) los captura el bloque bioquímico general.
+            }
+
+            // ---- CALCIO IÓNICO (HGGB): medido y corregido a pH 7,4 / calculado ----
+            //   "1.12 1.15 - 1.29 mmol/L CALCIO IONICO"            → Ca(i)
+            //   "1.08 mmol/L CALCIO IONICO CORREGIDO (pH 7.4)"      → Ca(i)c
+            // El valor precede a la etiqueta; rango y unidad opcionales.
+            const CAI_LBL = '(?:CALCIO\\s+I[ÓO]NICO|CALCIO\\s+ION\\b|Ca\\s*\\+\\+)';
+            const CAI_CORR = '\\s*(?:CORREG|CALCUL|NORMALIZ|\\(\\s*(?:A\\s+)?PH|A\\s+PH|PH\\s*7)';
+            const CAI_PRE = '(<?\\d+[.,]?\\d*)\\s*\\*{0,2}(?:\\s+[\\d.,]+\\s*-\\s*[\\d.,]+)?(?:\\s+(?:mmol\\/L|mg\\/dL|mEq\\/L))?\\s+';
+            const caiM = t.match(new RegExp(CAI_PRE + CAI_LBL + '(?!' + CAI_CORR + ')', 'i'));
+            if (caiM) examenMap.set('Ca(i)', { raw: cleanNum(caiM[1]), mult: false });
+            const caicM = t.match(new RegExp(CAI_PRE + CAI_LBL + CAI_CORR, 'i'));
+            if (caicM) examenMap.set('Ca(i)c', { raw: cleanNum(caicM[1]), mult: false });
+
+            // ---- RECHAZADOS (HGGB: el resultado va antes de la etiqueta) ----
+            markRejected(t, examenMap, Object.assign({}, bioqAfter, {
+                'Hb': 'HEMOGLOBINA', 'PLT': 'PLAQUETAS', 'GB': 'LEUCOCITOS',
+                'TP %': 'PORCENTAJE', 'TTPA': 'TIEMPO\\s+PARCIAL\\s+DE\\s+TROMBOPLASTINA',
+                'Ca(i)': CAI_LBL + '(?!' + CAI_CORR + ')', 'Ca(i)c': CAI_LBL + CAI_CORR,
+                'pH': '\\bpH\\b(?!\\s+CORREG)', 'HCO3': 'BICARBONATO',
+                'pCO2': 'pCO2\\b(?!\\s+CORREG)', 'pO2': 'pO2\\b(?!\\s+CORREG)',
+                'BE': 'EXCESO\\s+DE\\s+BASE', 'TCO2': 'CO2\\s+TOTAL', 'SatO2': 'SATURACION\\s+DE\\s+O2',
+            }), 'before');
+
+            // ═══════════════════════════════════════════════════════════
+            // CALCIO — prioridad y corrección por albúmina
+            //   1) Si hay Ca(i) iónico → se usa ese (ya capturado). No se calcula nada más,
+            //      pero el Ca(nc) crudo se conserva si también aparece.
+            //   2) Si hay Calcio (nc) + Albúmina → calcular Ca corregido:
+            //      Ca(c) = Ca + 0.8 × (4.0 − albúmina).  Se muestra junto al Ca(nc) crudo.
+            // ═══════════════════════════════════════════════════════════
+            if (examenMap.has('Ca(nc)') && examenMap.has('Alb') && !examenMap.has('Ca(i)')) {
+                const caRaw = examenMap.get('Ca(nc)').raw;
+                const albRaw = examenMap.get('Alb').raw;
+                // Solo calcular con valores numéricos limpios (sin "<")
+                if (!caRaw.startsWith('<') && !albRaw.startsWith('<')) {
+                    const ca = parseFloat(caRaw.replace(',', '.'));
+                    const alb = parseFloat(albRaw.replace(',', '.'));
+                    if (!isNaN(ca) && !isNaN(alb)) {
+                        const caC = ca + 0.8 * (4.0 - alb);
+                        // Redondear a 1 decimal, formato con coma
+                        const caCstr = (Math.round(caC * 10) / 10).toString().replace('.', ',');
+                        examenMap.set('Ca(c)', { raw: caCstr, mult: false });
+                    }
+                }
+            }
+
+
+            // ---- FECHA ----
+            // Las fechas de examen (ingreso/extracción/recepción) usan guiones: dd-mm-aaaa.
+            // La fecha de NACIMIENTO usa slashes: dd/mm/aaaa → se debe evitar.
+            // Se toma la primera fecha con guiones (suele ser ingreso/extracción, mismo día).
+            let date = null;
+            const dmGuion = t.match(/(\d{1,2})-(\d{1,2})-\d{4}/);      // dd-mm-aaaa (examen)
+            if (dmGuion) {
+                date = `${dmGuion[1].padStart(2, '0')}.${dmGuion[2].padStart(2, '0')}`;
+            } else {
+                // Respaldo: cualquier fecha dd/mm o dd-mm, pero solo si no hay guiones
+                const dmAny = t.match(/(\d{1,2})[.\/](\d{1,2})[.\/]\d{2,4}/);
+                if (dmAny) {
+                    date = `${dmAny[1].padStart(2, '0')}.${dmAny[2].padStart(2, '0')}`;
+                } else {
+                    const now = new Date();
+                    date = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
+                }
+            }
+
+            // ═══════════════════════════════════════════════════════════
+            // ORDEN DE APARICIÓN: registra en qué posición del texto aparece cada
+            // examen encontrado, para que la salida siga el orden del archivo (no
+            // un orden fijo). Facilita la verificación manual leyendo en paralelo.
+            // Se busca la ETIQUETA de cada campo hallado y se guarda su índice.
+            // ═══════════════════════════════════════════════════════════
+            const labelForPos = {
+                'Hb': 'HEMOGLOBINA', 'PLT': 'PLAQUETAS', 'GB': 'LEUCOCITOS',
+                'RAN': 'NEUTROFILOS', 'Blastos': 'BLASTOS',
+                'Fibri': 'FIBRINOGENO', 'TP %': 'PORCENTAJE', 'TTPA': 'TROMBOPLASTINA',
+                'BT': 'BILIRRUBINA\\s+TOTAL', 'BD': 'BILIRRUBINA\\s+DIRECTA',
+                'BI': 'BILIRRUBINA\\s+INDIRECTA', 'FA': 'FOSFATASA\\s+ALCALINA',
+                'GOT': 'GOT', 'GPT': 'GPT', 'Alb': 'ALB[UÚ]MINA',
+                'GGT': 'GLUTAMIL', 'Na': 'SODIO', 'K': 'POTASIO', 'Cl': 'CLORO',
+                'Crea': 'CREATININA', 'BUN': 'BUN', 'VFGe': 'FILTRACION\\s+GLOMERULAR',
+                'Ca(nc)': 'CALCIO(?!\\s+I[ÓO]N)', 'Ca(c)': 'CALCIO(?!\\s+I[ÓO]N)',
+                'Ca(i)': '(?:CALCIO\\s+I[ÓO]NICO|CALCIO\\s+ION\\b|Ca\\s*\\+\\+)',
+                'Ca(i)c': '(?:CALCIO\\s+I[ÓO]NICO|CALCIO\\s+ION\\b|Ca\\s*\\+\\+)\\s*(?:CORREG|CALCUL|NORMALIZ|\\(|A\\s+PH|PH\\s*7)',
+                'P': 'F[ÓO]SFORO', 'Gluc': 'GLUCOSA', 'AU': '[ÁA]CIDO\\s+[ÚU]RICO',
+                'Mg': 'MAGNESIO', 'LDH': 'DESHIDROGENASA\\s+LACTICA|LDH',
+                'CK': 'QUINASA|CPK|CK', 'CKMB': 'MB', 'Tn': 'TROPONINA',
+                'NT-proBNP': 'BNP', 'PCT': 'PROCALCITONINA', 'PCR': 'PROTEINA\\s+C\\s+REACTIVA',
+                'Lactato': 'LACTATO',
+                'pH': '\\bpH\\b', 'pCO2': 'pCO2', 'pO2': 'pO2\\b', 'HCO3': 'BICARBONATO',
+                'BE': 'EXCESO\\s+DE\\s+BASE', 'TCO2': 'CO2\\s+TOTAL',
+                'SatO2': 'SATURACION\\s+DE\\s+O2', 'FiO2': 'FIO2',
+            };
+            const order = {};
+            for (const field of examenMap.keys()) {
+                const lbl = labelForPos[field];
+                if (lbl) {
+                    // Para electrolitos, anclar a la etiqueta SEGUIDA de mEq/L (el resultado),
+                    // no a su mención en el título "ELECTROLITOS (CLORO-SODIO-POTASIO)".
+                    let m = null;
+                    if (field === 'Na' || field === 'K' || field === 'Cl') {
+                        // El valor va ANTES de la etiqueta: "142.0 ... mEq/L SODIO"
+                        m = t.match(new RegExp('mEq\\/L\\s+' + lbl, 'i'));
+                    }
+                    if (!m) m = t.match(new RegExp(lbl, 'i'));
+                    order[field] = m ? m.index : Number.MAX_SAFE_INTEGER;
+                } else {
+                    order[field] = Number.MAX_SAFE_INTEGER;
+                }
+            }
+            // RAN sin NEUTROFILOS en el texto (perfil hematológico, frotis pendiente):
+            // hereda la posición de GB (LEUCOCITOS) para quedar junto al hemograma.
+            if (examenMap.has('RAN') && (order['RAN'] === Number.MAX_SAFE_INTEGER)) {
+                if (order['GB'] !== undefined && order['GB'] !== Number.MAX_SAFE_INTEGER) {
+                    order['RAN'] = order['GB'] + 0.5;
+                }
+            }
+            // Ca(c) es calculado: colócalo justo después de Ca(nc) en el orden
+            if (order['Ca(c)'] !== undefined && order['Ca(nc)'] !== undefined) {
+                order['Ca(c)'] = order['Ca(nc)'] + 0.5;
+            }
+
+            // Tipo de gas presente (para el prefijo GSA:/GSV: en la salida)
+            let tipoGas = null;
+            if (/GASES\s+EN\s+SANGRE/i.test(t)) {
+                tipoGas = /ARTERIAL/i.test(t) ? 'GSA' : 'GSV';
+            }
+
+            return { date, examenMap, order, tipoGas };
+        }
+
+        function formatValue(entry) {
+            // entry = { raw, mult, dash? }. dash=true → valor ausente marcado como "-".
+            if (entry.dash) return entry.raw;
+            let raw = entry.raw;
+            const hasLt = raw.startsWith('<');
+            if (hasLt) raw = raw.slice(1).trim();
+
+            // Normaliza a punto para cálculo
+            const numeric = parseFloat(raw.replace(',', '.'));
+
+            if (entry.mult) {
+                // Multiplica ×1000. Si venía "<50" → "<50000"
+                const scaled = Math.round(numeric * 1000);
+                return (hasLt ? '<' : '') + scaled;
+            }
+
+            // Valores con "<": conservar LITERAL (ej: <0,10 comunica el límite de detección)
+            if (hasLt) {
+                return '<' + raw.replace('.', ',');
+            }
+
+            // Sin "<": conserva formato limpio con coma decimal. HbA1c lleva "%".
+            return toComma(raw) + (entry.pct ? '%' : '');
+        }
+
+        // Construye SOLO la línea de datos "dd.mm: campo valor, ..." (sin el nombre).
+        // El orden sigue la APARICIÓN de cada examen en el archivo (order[]).
+        // Los gases se delimitan con ";" y prefijo GSA:/GSV:.
+        function buildDataLine(examens, crit) {
+            const { date, examenMap, order, tipoGas } = examens;
+            crit = crit || new Set();
+
+            // RAN siempre debe figurar (salvo que ya se haya fijado a ND/(P)/valor).
+            // Si no se detectó nada, se inserta con "-" tras GB.
+            const fields = [...examenMap.keys()];
+            if (!fields.includes('RAN')) {
+                examenMap.set('RAN', { raw: '-', mult: false, dash: true });
+                const gbPos = (order && order['GB'] !== undefined) ? order['GB'] + 0.5 : -1;
+                if (order) order['RAN'] = gbPos;
+                fields.push('RAN');
+            }
+
+            // Campos que pertenecen al bloque de gases (se agrupan y delimitan con ;).
+            // Los electrolitos medidos en el gas (Na/K/Cl/Ca(i)) también van aquí SI el
+            // examen es un gas; como se ordena por aparición, quedan contiguos al bloque.
+            const gasCore = ['pH', 'pCO2', 'pO2', 'HCO3', 'BE', 'TCO2', 'SatO2', 'FiO2', 'Ca(i)', 'Ca(i)c'];
+
+            // Ordena los campos por posición de aparición
+            const sorted = fields.slice().sort((a, b) => {
+                const oa = (order && order[a] !== undefined) ? order[a] : Number.MAX_SAFE_INTEGER;
+                const ob = (order && order[b] !== undefined) ? order[b] : Number.MAX_SAFE_INTEGER;
+                return oa - ob;
+            });
+
+            // Formatea "campo valor" para un campo dado
+            const fmt = (field) => {
+                const val = formatValue(examenMap.get(field));
+                const mark = crit.has(field) ? ' (!)' : '';
+                return (field === 'Blastos' ? `Blastos ${val}%` : `${field} ${val}`) + mark;
+            };
+
+            // Si NO hay gases, salida simple en orden de aparición
+            if (!tipoGas) {
+                return `${date}: ${sorted.map(fmt).join(', ')}`;
+            }
+
+            // Con gases: recorrer en orden y envolver el tramo de gases con "; GSX: ... ;"
+            // El tramo de gases es el conjunto contiguo de campos gasCore según aparición.
+            const gasSet = new Set(gasCore);
+            const segments = [];   // cada uno: {gas: bool, parts: []}
+            for (const field of sorted) {
+                const isGas = gasSet.has(field);
+                const last = segments[segments.length - 1];
+                if (last && last.gas === isGas) {
+                    last.parts.push(fmt(field));
+                } else {
+                    segments.push({ gas: isGas, parts: [fmt(field)] });
+                }
+            }
+
+            // Ensambla: los segmentos no-gas se unen con ", "; el segmento gas lleva
+            // prefijo "GSX:" y se delimita con ";" a ambos lados (según haya vecinos).
+            let out = '';
+            segments.forEach((seg, i) => {
+                if (seg.gas) {
+                    const body = `${tipoGas}: ${seg.parts.join(', ')}`;
+                    if (i > 0) out += '; ';        // ";" antes si hay algo previo
+                    out += body;
+                    if (i < segments.length - 1) out += ';';  // ";" después si hay algo más
+                } else {
+                    if (i > 0 && !out.endsWith('; ') && !out.endsWith(';')) out += ', ';
+                    else if (out.endsWith(';')) out += ' ';
+                    out += seg.parts.join(', ');
+                }
+            });
+
+            return `${date}: ${out}`;
+        }
+
+        function formatOutput(patientName, examens) {
+            // Salida de un solo examen (nombre + una línea de datos).
+            return `${patientName}:\n${buildDataLine(examens)}`;
+        }
+
+        // Extrae el número de archivo para ordenar (021 → 21, 031_1 → 31.1).
+        function fileSortKey(filename) {
+            const m = filename.match(/(\d+)(?:[_.]?(\d+))?/);
+            if (!m) return Infinity;
+            const main = parseInt(m[1], 10);
+            const sub = m[2] ? parseInt(m[2], 10) / 100 : 0;
+            return main + sub;
+        }
+
+        // Devuelve el valor numérico absoluto de un campo (aplicando ×1000 si corresponde),
+        // ignorando el "<" para efectos de validación. null si no existe.
+        function numericValue(examenMap, field) {
+            if (!examenMap.has(field)) return null;
+            const e = examenMap.get(field);
+            let raw = e.raw.startsWith('<') ? e.raw.slice(1) : e.raw;
+            let n = parseFloat(raw.replace(',', '.'));
+            if (isNaN(n)) return null;
+            return e.mult ? n * 1000 : n;
+        }
+
+        function validateExamens(examens) {
+            const alerts = [];
+            const { examenMap } = examens;
+
+            const hb = numericValue(examenMap, 'Hb');
+            if (hb !== null && (hb < 4 || hb > 20)) {
+                alerts.push(`⚠ Hb ${toComma(hb)} fuera de rango esperado (4–20). Revisar en el PDF.`);
+            }
+
+            const plt = numericValue(examenMap, 'PLT');
+            if (plt !== null && (plt <= 0 || plt >= 1000000)) {
+                alerts.push(`⚠ PLT ${Math.round(plt)} fuera de rango esperado (0–1.000.000). Revisar unidad.`);
+            }
+
+            const gb = numericValue(examenMap, 'GB');
+            if (gb !== null && (gb <= 0 || gb >= 200000)) {
+                alerts.push(`⚠ GB ${Math.round(gb)} fuera de rango esperado. Revisar unidad.`);
+            }
+
+            const ran = numericValue(examenMap, 'RAN');
+            if (ran !== null && gb !== null && ran > gb) {
+                alerts.push(`⚠ RAN (${Math.round(ran)}) supera GB (${Math.round(gb)}). Revisar anclaje.`);
+            }
+
+            // Si no se detectó hemograma básico, avisar (posible PDF sin hemograma, ej. solo orina)
+            if (hb === null && plt === null && gb === null) {
+                alerts.push('⚠ No se detectó hemograma. ¿Es un PDF sin serie hematológica? Revisar manualmente.');
+            }
+
+            return alerts;
+        }
+function xNorm(s) {
+    return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase().replace(/[^a-zñ\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function xTokens(s) {
+    return xNorm(s).split(' ').filter(t => t.length >= 2);
+}
+function xDecode(s) {
+    return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+        .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+        .replace(/&amp;/g, '&');
+}
+function xEscape(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function colToNum(col) {
+    let n = 0;
+    for (const ch of col) n = n * 26 + (ch.charCodeAt(0) - 64);
+    return n;
+}
+function numToCol(n) {
+    let s = '';
+    while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+}
+function splitRef(ref) {
+    const m = ref.match(/^([A-Z]+)(\d+)$/);
+    return { col: m[1], colN: colToNum(m[1]), row: parseInt(m[2], 10) };
+}
+function parseSharedStrings(xml) {
+    const list = [];
+    const re = /<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g;
+    let m;
+    while ((m = re.exec(xml)) !== null) list.push(m[1] || '');
+    return list;
+}
+function siPlainText(inner) {
+    const noPh = inner.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+    let out = '';
+    const re = /<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g;
+    let m;
+    while ((m = re.exec(noPh)) !== null) out += xDecode(m[1] || '');
+    return out;
+}
+function lev1(a, b) {
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 4) return false;
+    let i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++d > 1) return false;
+        if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+    }
+    return d + (a.length - i) + (b.length - j) <= 1;
+}
+function listSheets(workbookXml, relsXml) {
+    const rels = {};
+    const rr = /<Relationship\b[^>]*>/g;
+    let m;
+    while ((m = rr.exec(relsXml)) !== null) {
+        const id = (m[0].match(/\bId="([^"]+)"/) || [])[1];
+        const target = (m[0].match(/\bTarget="([^"]+)"/) || [])[1];
+        if (id && target) rels[id] = target;
+    }
+    const sheets = [];
+    const sr = /<sheet\b[^>]*>/g;
+    while ((m = sr.exec(workbookXml)) !== null) {
+        const name = xDecode((m[0].match(/\bname="([^"]*)"/) || [])[1] || '');
+        const rid = (m[0].match(/\br:id="([^"]+)"/) || [])[1];
+        let target = rels[rid] || '';
+        target = target.replace(/^\/?(xl\/)?/, 'xl/');
+        sheets.push({ name, path: target });
+    }
+    return sheets;
+}
+// ═══════════════════════════════════════════════════════════════
+// RONDA UTI — triage de fin de semana / feriado
+// ═══════════════════════════════════════════════════════════════
+const VERSION = 'v3';
+const HIST_KEY = 'ronda_uti_hist';     // todas las rondas guardadas { id: ronda }
+const CUR_KEY = 'ronda_uti_actual';   // id de la ronda abierta
+const OLD_KEY = 'ronda_uti_v1';
+
+const UTI_BEDS = ['1', '2', '3', '4', '5', '6', '9', '10', '12', '13', '14', '15'];
+const EXTRA_BEDS = ['7/1', '7/2', '7/3', '7/4', '8/1', '8/2', '8/3', '8/4', '11/1', '11/2', '11/3'];
+const TPH_BEDS = ['14', '15'];
+
+// Umbrales (editar aquí)
+const U = {
+    pamRojo: 65, pasRojo: 90, satRojo: 90, frRojo: 30,
+    satAm: 92, frAm: 24, fcAm: 120, tFiebre: 38,
+    ranNeutro: 500,
+    kRojoBajo: 2.5, kRojoAlto: 6, kAmBajo: 3, kAmAlto: 5.5,
+    naRojoBajo: 120, naRojoAlto: 160, naAmBajo: 125, naAmAlto: 155,
+    glRojo: 60, glAmBajo: 70, glAmAlto: 300, creaDelta: 0.3,
+    hbTx: 7, pltTx: 10000, pltLpa: 30000, fibTx: 150,
+};
+
+const AHORA = [['sangAct', 'Sangrado activo'], ['concAct', 'Conciencia alterada'], ['anuria', 'Anuria'],
+    ['vaso', 'Vasoactivo en aumento'], ['o2Act', 'O2 en aumento']];
+const EV24 = [['hipo', 'Hipotensión'], ['taqui', 'FC >120'], ['desat', 'Desaturación / más O2'], ['fiebre', 'Fiebre'],
+    ['conc', 'Conciencia / agitación'], ['sangrado', 'Sangrado'], ['olig', 'Oliguria'],
+    ['hemoc', 'Hemocultivo (+) nuevo'], ['foco', 'Foco infeccioso nuevo'], ['enf', 'Avisos / notas de enfermería']];
+const FOCOS = ['CVC', 'Perianal', 'Diarrea', 'Tos / respiratorio', 'Otro'];
+
+// ---------- estado ----------
+let S = newState();
+function newState() {
+    return { id: 'r' + Date.now(), date: todayStr(), file: '', sheet: '', order: 'cama', beds: {} };
+}
+function newBed(id) {
+    return {
+        id, sel: UTI_BEDS.includes(id), hasPt: false, name: '', dx: '', atb: '', qt: '', planes: '', pend: '',
+        lpa: false, tph: false, tphDay: '', ahoraOk: false, evAuto: {}, pendAhora: null, pendAhoraTxt: '', exLine: '', creaPrev: '',
+        sv: { pas: '', pad: '', fc: '', fr: '', sat: '', o2: '', t: '' }, svNorm: false,
+        ahora: {}, ev: {}, focos: [], focoTxt: '', enfTxt: '', otro: '', open: true,
+    };
+}
+function ensureBeds() {
+    [...UTI_BEDS, ...EXTRA_BEDS].forEach(id => { if (!S.beds[id]) S.beds[id] = newBed(id); });
+}
+function todayStr() {
+    const d = new Date();
+    return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function bedKey(id) {
+    const m = String(id).match(/^(\d+)(?:\/(\d+))?/);
+    return m ? (+m[1]) * 10 + (m[2] ? +m[2] : 0) : 9999;
+}
+let saveTimer = null;
+function readHist() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function hasData(r) { return r && r.beds && Object.values(r.beds).some(b => b.hasPt || b.name); }
+function saveNow() {
+    clearTimeout(saveTimer);
+    if (!hasData(S)) return;
+    try {
+        const h = readHist(); h[S.id] = S;
+        localStorage.setItem(HIST_KEY, JSON.stringify(h));
+        localStorage.setItem(CUR_KEY, S.id);
+    } catch (e) { toast('No se pudo guardar: almacenamiento del navegador lleno'); }
+}
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
+window.addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
+function fixRonda(o) {
+    const r = Object.assign(newState(), o);
+    Object.keys(r.beds).forEach(id => { r.beds[id] = Object.assign(newBed(id), r.beds[id]); });
+    return r;
+}
+function load() {
+    try {
+        // migración desde v1
+        const old = localStorage.getItem(OLD_KEY);
+        if (old) {
+            const o = JSON.parse(old);
+            if (o && o.beds) { if (!o.id) o.id = 'r' + Date.now(); const h = readHist(); h[o.id] = o; localStorage.setItem(HIST_KEY, JSON.stringify(h)); localStorage.setItem(CUR_KEY, o.id); }
+            localStorage.removeItem(OLD_KEY);
+        }
+        const h = readHist(), cur = localStorage.getItem(CUR_KEY);
+        if (cur && h[cur]) S = fixRonda(h[cur]);
+    } catch (e) { }
+    ensureBeds();
+}
+function openRonda(id) {
+    saveNow();
+    const h = readHist();
+    if (!h[id]) return;
+    S = fixRonda(h[id]); ensureBeds();
+    try { localStorage.setItem(CUR_KEY, S.id); } catch (e) { }
+}
+
+// ---------- utilidades ----------
+function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function nv(v) { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(x) ? null : x; }
+function cm(n) { return String(n).replace('.', ','); }
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1800); }
+function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } finally { ta.remove(); }
+    return Promise.resolve();
+}
+
+// ---------- exámenes: lectura de la línea "dd.mm: Hb 7,2, PLT 23000, ..." ----------
+function dateKeyFn(list) {
+    const dec = list.some(x => x.m === 12), jan = list.some(x => x.m <= 2);
+    return x => ((dec && jan && x.m <= 2) ? x.m + 12 : x.m) * 100 + x.d;
+}
+function datedLines(txt) {
+    const out = [];
+    String(txt || '').split(/\r?\n/).forEach(l => {
+        l = l.trim();
+        const m = l.match(/^(\d{1,2})\.(\d{1,2})\s*:/);
+        if (m) out.push({ d: +m[1], m: +m[2], line: l });
+    });
+    return out;
+}
+// Del texto de la celda EXÁMENES: líneas de la fecha más reciente y creatinina previa
+function parseExamCell(txt) {
+    const dated = datedLines(txt);
+    if (!dated.length) return { line: String(txt || '').trim().split(/\r?\n/)[0] || '', creaPrev: '' };
+    const key = dateKeyFn(dated);
+    const top = Math.max(...dated.map(key));
+    const latest = dated.filter(x => key(x) === top).map(x => x.line);
+    let creaPrev = '';
+    const older = dated.filter(x => key(x) < top).sort((a, b) => key(b) - key(a));
+    for (const x of older) { const c = labVals(x.line).Crea; if (c != null) { creaPrev = cm(c); break; } }
+    return { line: latest.join('\n'), creaPrev };
+}
+function labNum(field, s) {
+    let x = s;
+    if (/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, '');
+    x = x.replace(',', '.');
+    let n = parseFloat(x);
+    if (isNaN(n)) return null;
+    if (field === 'PLT' && n < 1000) n *= 1000;
+    if ((field === 'GB' || field === 'RAN') && n < 50) n *= 1000;
+    return n;
+}
+function labVals(text) {
+    const out = {};
+    const re = /(?:^|[\s,;:(])(Hb|PLT|GB|RAN|Fibri|K|Na|Crea|Gluc|Glic(?:emia)?)\s*:?\s*[<>]?\s*(\d[\d.,]*\d|\d)/g;
+    let m;
+    while ((m = re.exec(String(text || ''))) !== null) {
+        const f = /^Glic/.test(m[1]) ? 'Gluc' : m[1];
+        const n = labNum(f, m[2]);
+        if (n !== null) out[f] = n;
+    }
+    return out;
+}
+
+// ---------- clasificación ----------
+function svDone(b) {
+    const s = b.sv;
+    return ['pas', 'pad', 'fc', 'fr', 'sat', 't'].every(k => nv(s[k]) !== null);
+}
+function ahoraDone(b) { return b.ahoraOk || AHORA.some(([k]) => b.ahora[k]); }
+function evDone(b) { return EV24.every(([k]) => b.ev[k] === true || b.ev[k] === false); }
+function pamOf(b) {
+    const pas = nv(b.sv.pas), pad = nv(b.sv.pad);
+    return (pas !== null && pad !== null) ? Math.round((pas + 2 * pad) / 3) : null;
+}
+function classify(b) {
+    const R = [], A = [], I = [];
+    const s = b.sv;
+    const pas = nv(s.pas), fc = nv(s.fc), fr = nv(s.fr), sat = nv(s.sat), t = nv(s.t), pam = pamOf(b);
+    const L = labVals(b.exLine);
+    const neutro = L.RAN !== undefined && L.RAN < U.ranNeutro;
+    const hipoAhora = (pam !== null && pam < U.pamRojo) || (pas !== null && pas < U.pasRojo);
+
+    // SV ahora
+    if (pam !== null && pam < U.pamRojo) R.push('PAM ' + pam);
+    else if (pas !== null && pas < U.pasRojo) R.push('PAS ' + pas);
+    if (sat !== null) { if (sat < U.satRojo) R.push('SatO2 ' + cm(sat) + '%'); else if (sat <= U.satAm) A.push('SatO2 ' + cm(sat) + '%'); }
+    if (fr !== null) { if (fr > U.frRojo) R.push('FR ' + fr); else if (fr > U.frAm) A.push('FR ' + fr); }
+    if (fc !== null && fc > U.fcAm) A.push('FC ' + fc);
+    if (t !== null && t >= U.tFiebre) {
+        if (neutro || hipoAhora) R.push('Fiebre ' + cm(t) + '°' + (neutro ? ' con RAN <500' : ' con hipotensión'));
+        else A.push('Fiebre ' + cm(t) + '°');
+    }
+    // presente ahora
+    AHORA.forEach(([k, l]) => { if (b.ahora[k]) R.push(l); });
+    // últimas 24 h
+    EV24.forEach(([k, l]) => {
+        if (b.ev[k] !== true) return;
+        if (k === 'foco') A.push('Foco infeccioso' + (b.focos.length ? ': ' + b.focos.join(', ') : ''));
+        else if (k === 'enf') A.push('Aviso de enfermería');
+        else if (!b.evAuto[k]) A.push(l + ' (24 h)');
+    });
+    if (b.otro.trim()) A.push('Otro evento');
+    // exámenes
+    if (L.K !== undefined) {
+        if (L.K < U.kRojoBajo || L.K > U.kRojoAlto) R.push('K ' + cm(L.K));
+        else if (L.K < U.kAmBajo || L.K > U.kAmAlto) A.push('K ' + cm(L.K));
+    }
+    if (L.Na !== undefined) {
+        if (L.Na < U.naRojoBajo || L.Na > U.naRojoAlto) R.push('Na ' + cm(L.Na));
+        else if (L.Na < U.naAmBajo || L.Na > U.naAmAlto) A.push('Na ' + cm(L.Na));
+    }
+    if (L.Gluc !== undefined) {
+        if (L.Gluc < U.glRojo) R.push('Glicemia ' + cm(L.Gluc));
+        else if (L.Gluc < U.glAmBajo || L.Gluc > U.glAmAlto) A.push('Glicemia ' + cm(L.Gluc));
+    }
+    const cp = nv(b.creaPrev);
+    if (L.Crea !== undefined && cp !== null && L.Crea - cp >= U.creaDelta - 1e-9) A.push('Crea ' + cm(cp) + ' → ' + cm(L.Crea));
+    // citopenias / coagulación
+    if (L.Hb !== undefined && L.Hb < U.hbTx) I.push('transfusión de GR');
+    const pltThr = b.lpa ? U.pltLpa : U.pltTx;
+    if (L.PLT !== undefined && L.PLT < pltThr) {
+        I.push('transfusión de plaquetas');
+        if (b.lpa) A.push('PLT ' + Math.round(L.PLT) + ' (LPA)');
+    }
+    if (L.Fibri !== undefined && L.Fibri < U.fibTx) {
+        I.push('crioprecipitado');
+        if (b.lpa) A.push('Fibrinógeno ' + cm(L.Fibri) + ' (LPA)');
+    }
+
+    let level;
+    if (R.length) level = 'rojo';
+    else if (A.length) level = 'amarillo';
+    else if (!evDone(b) || !(svDone(b) || b.svNorm) || !ahoraDone(b)) level = 'pendiente';
+    else level = 'estandar';
+    const svMissing = !svDone(b);
+    return { level, R, A, I, neutro, L, svMissing };
+}
+
+// ---------- notas ----------
+function svText(b) {
+    const s = b.sv;
+    const f = v => (String(v).trim() || '__');
+    const pam = pamOf(b);
+    return `PA ${f(s.pas)}/${f(s.pad)}${pam !== null ? ` (PAM ${pam})` : ''} FC ${f(s.fc)} FR ${f(s.fr)} SatO2 ${f(s.sat)}% (${s.o2.trim() || 'aire'}) T° ${f(s.t)}`;
+}
+function oneLine(t) { return String(t || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).join('; '); }
+function examText(b) {
+    const l = String(b.exLine || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    return l.length ? l.join(' / ') : '';
+}
+function noteFor(b, c) {
+    const sv = svText(b);
+    const pendL = [];
+    const pe = oneLine(b.pend);
+    if (b.pendAhora === false) { pendL.push('Sin pendientes para este turno.'); if (pe) pendL.push('Pendientes para horario hábil: ' + pe + '.'); }
+    else if (b.pendAhora === true) { pendL.push('Pendiente para este turno: ' + (b.pendAhoraTxt.trim() || '__') + '.'); if (pe) pendL.push('Otros pendientes: ' + pe + '.'); }
+    else pendL.push('Pendientes: ' + (pe || 'sin pendientes') + '.');
+    const ex = examText(b);
+    const tx = c.I.length ? c.I.join(', ') : '';
+    if (c.level === 'estandar' || c.level === 'pendiente') {
+        const L = ['Evolución – ronda breve'];
+        if (b.tph) L.push(`- TPH autólogo${b.tphDay ? ' D+' + b.tphDay : ''}.`);
+        L.push(`- SV: ${sv}`);
+        L.push('- Últimas 24 h sin alteraciones según registro y enfermería.');
+        L.push(ex ? `- Exámenes ${ex}` : '- Exámenes: sin resultados nuevos.');
+        L.push('- Sin criterios de alarma al momento de la evaluación.');
+        L.push(tx ? `- Plan: se indica ${tx}. Resto sin cambios.` : '- Plan: sin cambios.');
+        pendL.forEach(x => L.push('- ' + x));
+        return L.join('\n');
+    }
+    const L = ['Evolución'];
+    if (b.dx.trim()) { L.push('Diagnósticos:'); L.push(b.dx.trim()); }
+    const meta = [];
+    if (b.tph) meta.push(`TPH autólogo${b.tphDay ? ' D+' + b.tphDay : ''}`);
+    if (b.qt.trim()) meta.push('Día QT: ' + b.qt.trim());
+    if (b.atb.trim()) meta.push('ATB: ' + oneLine(b.atb));
+    if (meta.length) L.push(meta.join(' · '));
+    L.push('');
+    L.push('Eventos últimas 24 h:');
+    const ev = [];
+    EV24.forEach(([k, l]) => {
+        if (b.ev[k] !== true) return;
+        if (k === 'foco') ev.push(`- Foco infeccioso: ${b.focos.join(', ') || 'sin especificar'}${b.focoTxt.trim() ? '. ' + b.focoTxt.trim() : ''}`);
+        else if (k === 'enf') ev.push(`- Enfermería: ${b.enfTxt.trim() || ''}`);
+        else ev.push('- ' + l);
+    });
+    AHORA.forEach(([k, l]) => { if (b.ahora[k]) ev.push('- ' + l + ' al momento de la evaluación'); });
+    if (b.otro.trim()) ev.push('- ' + b.otro.trim());
+    L.push(...(ev.length ? ev : ['- Sin eventos.']));
+    L.push('');
+    L.push('SV: ' + sv);
+    L.push('Examen físico:');
+    L.push('- ');
+    L.push('');
+    L.push(ex ? 'Exámenes ' + ex : 'Exámenes: sin resultados nuevos.');
+    if (tx) L.push('Requiere: ' + tx + '.');
+    L.push('');
+    L.push('Análisis:');
+    L.push('- ');
+    L.push('');
+    L.push('Plan:');
+    L.push(b.planes.trim() || '- ');
+    L.push('');
+    pendL.forEach(x => L.push(x));
+    return L.join('\n');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ENTREGA DE TURNO (.xlsx): un bloque por cama, se leen las etiquetas
+// ═══════════════════════════════════════════════════════════════
+const ANY_LABEL = /^(sala|cama|nombre|rut|edad|fn|f n|fecha de nacimiento|ficha|domicilio|f ingreso|fecha (de )?ingreso|fecha inicio|dia (de )?quimio|antecedentes|diagnosticos?|tratamiento|examenes|planes?|comentarios?|pendientes?|transfusion(es)?|atb)\b/;
+function isLabel(c) { return c.text.length < 35 && ANY_LABEL.test(xNorm(c.text)) && !/\d{1,2}\.\d{1,2}\s*:/.test(c.text); }
+
+function readCells(sheetXml, sst) {
+    const doc = new DOMParser().parseFromString(sheetXml, 'application/xml');
+    const out = [];
+    const cs = doc.getElementsByTagName('c');
+    for (let i = 0; i < cs.length; i++) {
+        const c = cs[i], ref = c.getAttribute('r');
+        if (!ref) continue;
+        const t = c.getAttribute('t');
+        let text = null;
+        const v = c.getElementsByTagName('v')[0];
+        if (t === 's') { if (v) { const k = parseInt(v.textContent, 10); if (sst[k] !== undefined) text = siPlainText(sst[k]); } }
+        else if (t === 'inlineStr') { const is = c.getElementsByTagName('is')[0]; if (is) text = Array.from(is.getElementsByTagName('t')).map(x => x.textContent).join(''); }
+        else if (t === 'b' || t === 'e') text = null;
+        else if (v) text = v.textContent;   // número o resultado de fórmula
+        if (text !== null && text.trim() !== '') { const p = splitRef(ref); out.push({ ref, row: p.row, col: p.col, colN: p.colN, text }); }
+    }
+    return out;
+}
+
+function fieldIn(cells, re) {
+    for (const c of cells) {
+        const n = xNorm(c.text);
+        if (!re.test(n)) continue;
+        const ci = c.text.indexOf(':');
+        if (ci > 0 && ci < 35 && c.text.slice(ci + 1).trim()) return c.text.slice(ci + 1).trim();
+        if (c.text.length >= 35) continue;
+        const right = cells.filter(x => x.row === c.row && x.colN > c.colN).sort((a, z) => a.colN - z.colN)[0];
+        if (right && !isLabel(right)) return right.text.trim();
+        // valor debajo solo si la fila de la etiqueta es una fila de encabezados (varias etiquetas)
+        const rowLabels = cells.filter(x => x.row === c.row && isLabel(x)).length;
+        const below = cells.find(x => x.row === c.row + 1 && x.colN === c.colN);
+        if (rowLabels >= 3 && below && !isLabel(below)) return below.text.trim();
+        return '';
+    }
+    return '';
+}
+
+function normBed(v) {
+    const s = String(v || '');
+    let m = s.match(/(\d{1,2})\s*[\/\-–.]\s*(\d)\b/);
+    if (m && ['7', '8', '11'].includes(String(+m[1]))) return (+m[1]) + '/' + m[2];
+    m = s.match(/\b(\d{1,2})\b/);
+    return m ? String(+m[1]) : '';
+}
+
+// Dos disposiciones posibles de los datos de identificación:
+//  (a) etiqueta en cada bloque (SALA | 3 | NOMBRE | ...), valor a la derecha o debajo
+//  (b) encabezado único arriba (SALA, NOMBRE, RUT...) y en cada bloque la fila de valores bajo esas columnas
+// Las filas ANTECEDENTES / DIAGNÓSTICOS / EXAMENES / PLANES / PENDIENTES llevan la etiqueta en B y el valor en C.
+function parseEntrega(cells) {
+    const lab = re => cells.filter(c => isLabel(c) && re.test(xNorm(c.text)));
+    const uniq = a => [...new Set(a)].sort((x, y) => x - y);
+    const maxRow = Math.max(0, ...cells.map(c => c.row));
+    const exRows = uniq(lab(/^examenes\b/).map(c => c.row));
+    const salaRows = uniq(lab(/^(sala|cama)\b/).map(c => c.row));
+    const nomRows = uniq(lab(/^nombre\b/).map(c => c.row));
+    const idRows = salaRows.length ? salaRows : nomRows;
+    const antRows = uniq(lab(/^antecedentes\b/).map(c => c.row));
+    const perBlock = idRows.length > 1 && idRows.length >= exRows.length * 0.6;
+    let starts = [], headerRow = null;
+    if (perBlock) starts = idRows;
+    else if (exRows.length) {
+        headerRow = idRows.length ? idRows[0] : null;
+        starts = exRows.map(r => {
+            const an = antRows.filter(a => a < r && r - a <= 6).pop();
+            return an !== undefined ? an - 1 : r - 4;
+        });
+    } else if (idRows.length) starts = idRows;
+    starts = uniq(starts.filter(r => r > (headerRow || 0)));
+    const hdr = headerRow !== null ? cells.filter(c => c.row === headerRow && isLabel(c)).sort((a, z) => a.colN - z.colN) : [];
+    function colValue(re, row) {
+        const i = hdr.findIndex(h => re.test(xNorm(h.text)));
+        if (i < 0) return '';
+        const lo = hdr[i].colN, hi = hdr[i + 1] ? hdr[i + 1].colN : 9999;
+        const v = cells.filter(c => c.row === row && c.colN >= lo && c.colN < hi).sort((a, z) => a.colN - z.colN)[0];
+        return v ? v.text.trim() : '';
+    }
+    const out = [];
+    starts.forEach((from, i) => {
+        const to = (starts[i + 1] || maxRow + 1) - 1;
+        const bc = cells.filter(c => c.row >= from && c.row <= to);
+        const idf = re => fieldIn(bc, re) || colValue(re, from);
+        const bed = normBed(idf(/^(sala|cama)\b/));
+        const name = idf(/^nombre\b/);
+        let exTxt = '';
+        const exLbl = bc.find(c => isLabel(c) && /^examenes\b/.test(xNorm(c.text)));
+        if (exLbl) {
+            const cC = bc.find(c => c.row === exLbl.row && c.col === 'C' && c !== exLbl);
+            exTxt = cC ? cC.text : fieldIn(bc, /^examenes\b/);
+        }
+        let atb = fieldIn(bc, /^atb\b/);
+        if (!atb) { const a = bc.find(c => /\(\s*\d+\s*\/\s*\d+\s*\)/.test(c.text) && !/\d{1,2}\.\d{1,2}\s*:/.test(c.text)); if (a) atb = a.text.trim(); }
+        const lpa = bc.some(c => !/\d{1,2}\.\d{1,2}\s*:/.test(c.text) && /\bLPA\b|promiel|\bM3\b|\bAPL\b/i.test(c.text));
+        out.push({
+            bed, name: name.trim(), dx: fieldIn(bc, /^diagnosticos?\b/), planes: fieldIn(bc, /^planes?\b/),
+            pend: fieldIn(bc, /^pendientes?\b/), qt: idf(/^dia (de )?quimio/), atb, lpa, exTxt,
+        });
+    });
+    return out;
+}
+
+let XL = null;   // { name, zip, sheets }
+async function loadXlsx(file) {
+    const msg = document.getElementById('loadMsg');
+    if (!/\.xlsx$/i.test(file.name)) { msg.className = 'msg err'; msg.textContent = 'Solo .xlsx (Google Sheets: Archivo → Descargar → Microsoft Excel).'; return; }
+    try {
+        const zip = await JSZip.loadAsync(await file.arrayBuffer());
+        const wb = zip.file('xl/workbook.xml'), rel = zip.file('xl/_rels/workbook.xml.rels');
+        if (!wb || !rel) throw new Error('no parece un .xlsx válido');
+        const sheets = listSheets(await wb.async('string'), await rel.async('string'));
+        if (!sheets.length) throw new Error('no tiene hojas');
+        XL = { name: file.name, zip, sheets };
+        const sel = document.getElementById('sheetSel');
+        sel.innerHTML = sheets.map((s, i) => `<option value="${i}">${escHtml(s.name)}</option>`).join('');
+        sel.style.display = 'block';
+        // hoja por defecto: la que contiene la fecha de hoy en el nombre; si no, la última
+        const d = new Date(), dd = d.getDate(), mm = d.getMonth() + 1;
+        const re = new RegExp('(^|\\D)0?' + dd + '\\s*[-./_ ]\\s*0?' + mm + '(\\D|$)');
+        let idx = sheets.findIndex(s => re.test(s.name));
+        if (idx < 0) idx = sheets.length - 1;
+        sel.value = String(idx);
+        await loadSheet(idx);
+    } catch (e) {
+        msg.className = 'msg err'; msg.textContent = 'Error al leer el Excel: ' + e.message;
+    }
+}
+
+async function loadSheet(i) {
+    const msg = document.getElementById('loadMsg');
+    const sh = XL.sheets[i];
+    const f = XL.zip.file(sh.path);
+    const ssF = XL.zip.file('xl/sharedStrings.xml');
+    const sst = ssF ? parseSharedStrings(await ssF.async('string')) : [];
+    const cells = readCells(await f.async('string'), sst);
+    const pts = parseEntrega(cells);
+    // reinicia las camas y carga la entrega
+    saveNow();
+    S = newState(); S.file = XL.name; S.sheet = sh.name; ensureBeds();
+    const sinCama = [];
+    for (const p of pts) {
+        if (!p.name || p.name.trim().length < 3) continue;
+        let id = p.bed;
+        if (!id) { sinCama.push(p.name); id = 'S/C ' + (sinCama.length); }
+        if (!S.beds[id]) S.beds[id] = Object.assign(newBed(id), { sel: false });
+        const b = S.beds[id];
+        const ex = parseExamCell(p.exTxt);
+        Object.assign(b, { hasPt: true, name: p.name, dx: p.dx, planes: p.planes, pend: p.pend, qt: p.qt, atb: p.atb, lpa: p.lpa, exLine: ex.line, creaPrev: ex.creaPrev });
+        b.sel = UTI_BEDS.includes(id);
+    }
+    // camas UTI sin paciente: desmarcadas
+    UTI_BEDS.forEach(id => { if (!S.beds[id].hasPt) S.beds[id].sel = false; });
+    const nUti = UTI_BEDS.filter(id => S.beds[id].hasPt).length;
+    const nExtra = Object.values(S.beds).filter(b => b.hasPt && !UTI_BEDS.includes(b.id)).length;
+    msg.className = 'msg';
+    msg.textContent = `${XL.name} · hoja "${sh.name}" · ${nUti} pacientes en UTI` + (nExtra ? ` · ${nExtra} en otras camas (agregar si corresponde)` : '') +
+        (sinCama.length ? `\nSin cama legible: ${sinCama.join(', ')}` : '') + (pts.length ? '' : '\nNo encontré bloques con la etiqueta SALA/CAMA o NOMBRE en esta hoja.');
+    renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PDFs de exámenes: se asignan a la cama por nombre
+// ═══════════════════════════════════════════════════════════════
+let PDF_UNMATCHED = [];   // { name, entries: [{date, line}] }
+function nameTokens(s) { return xTokens(s); }
+function matchBed(pname) {
+    const P = nameTokens(pname);
+    let best = 0, ids = [];
+    Object.values(S.beds).forEach(b => {
+        if (!b.name) return;
+        const T = nameTokens(b.name);
+        const sc = P.filter(p => T.some(t => lev1(p, t))).length;
+        if (sc > best) { best = sc; ids = [b.id]; } else if (sc === best && sc > 0) ids.push(b.id);
+    });
+    return best >= 2 && ids.length === 1 ? ids[0] : null;
+}
+function applyPdfLines(id, entries) {
+    const b = S.beds[id];
+    const all = [...entries];
+    // creatinina previa: de la línea anterior de la cama, si es de otra fecha
+    const cur = datedLines(b.exLine);
+    cur.forEach(x => all.push({ date: String(x.d).padStart(2, '0') + '.' + String(x.m).padStart(2, '0'), line: x.line, old: true }));
+    const parsed = all.map(e => { const [d, m] = e.date.split('.').map(Number); return Object.assign({ d, m }, e); });
+    const key = dateKeyFn(parsed);
+    const top = Math.max(...parsed.map(key));
+    const latest = parsed.filter(x => key(x) === top && !x.old);
+    const latestLines = latest.length ? latest : parsed.filter(x => key(x) === top);
+    const older = parsed.filter(x => key(x) < top).sort((a, z) => key(z) - key(a));
+    let cp = '';
+    for (const x of older) { const c = labVals(x.line).Crea; if (c != null) { cp = cm(c); break; } }
+    b.exLine = latestLines.map(x => x.line).join('\n');
+    if (cp) b.creaPrev = cp;
+}
+async function loadPdfs(fileList) {
+    const msg = document.getElementById('loadMsg');
+    const files = Array.from(fileList).filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+    if (!files.length) return;
+    const byName = new Map();
+    const errs = [];
+    for (let i = 0; i < files.length; i++) {
+        msg.className = 'msg'; msg.textContent = `Leyendo PDF ${i + 1} de ${files.length}...`;
+        try {
+            const text = await extractPdfText(await files[i].arrayBuffer());
+            const name = extractPatientName(text) || ('[sin nombre] ' + files[i].name);
+            const ex = extractExamens(text);
+            const line = buildDataLine(ex);
+            if (!byName.has(name)) byName.set(name, []);
+            byName.get(name).push({ date: ex.date, line });
+        } catch (e) { errs.push(files[i].name + ': ' + e.message); }
+    }
+    let ok = 0;
+    for (const [name, entries] of byName) {
+        const id = matchBed(name);
+        if (id) { applyPdfLines(id, entries); ok++; }
+        else PDF_UNMATCHED.push({ name, entries });
+    }
+    msg.className = errs.length ? 'msg err' : 'msg';
+    msg.textContent = `${ok} paciente${ok === 1 ? '' : 's'} con exámenes asignados desde PDF` +
+        (PDF_UNMATCHED.length ? ` · ${PDF_UNMATCHED.length} sin cama: asígnalos abajo` : '') + (errs.length ? '\n' + errs.join('\n') : '');
+    renderUnmatched();
+    document.getElementById('cards').innerHTML = '';
+    renderAll();
+}
+function renderUnmatched() {
+    const el = document.getElementById('unmatched');
+    if (!PDF_UNMATCHED.length) { el.innerHTML = ''; return; }
+    const opts = Object.values(S.beds).sort((a, z) => bedKey(a.id) - bedKey(z.id))
+        .map(b => `<option value="${escHtml(b.id)}">${escHtml(b.id)}${b.name ? ' · ' + escHtml(b.name) : ''}</option>`).join('');
+    el.innerHTML = PDF_UNMATCHED.map((u, i) => `<div><strong>${escHtml(u.name)}</strong> (${escHtml(u.entries.map(e => e.date).join(', '))})
+        <select class="sel" style="width:auto;margin:0" data-un="${i}"><option value="">— asignar a cama —</option>${opts}</select></div>`).join('');
+    el.querySelectorAll('select').forEach(s => s.addEventListener('change', () => {
+        if (!s.value) return;
+        const u = PDF_UNMATCHED[+s.dataset.un];
+        const b = S.beds[s.value];
+        applyPdfLines(s.value, u.entries);
+        if (!b.name) b.name = u.name;
+        b.sel = true;
+        PDF_UNMATCHED.splice(+s.dataset.un, 1);
+        renderUnmatched(); document.getElementById('cards').innerHTML = ''; renderAll();
+    }));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INTERFAZ
+// ═══════════════════════════════════════════════════════════════
+function renderBedChips() {
+    const mk = id => {
+        const b = S.beds[id];
+        return `<span class="bedchip${b.sel ? ' on' : ''}${b.hasPt ? ' pt' : ''}" data-bedchip="${escHtml(id)}" title="${escHtml(b.name || 'sin paciente en la entrega')}">${escHtml(id)}</span>`;
+    };
+    document.getElementById('bedsUti').innerHTML = UTI_BEDS.map(mk).join('');
+    const extras = [...EXTRA_BEDS, ...Object.keys(S.beds).filter(id => !UTI_BEDS.includes(id) && !EXTRA_BEDS.includes(id))];
+    document.getElementById('bedsExtra').innerHTML = extras.map(mk).join('');
+}
+
+function cardHtml(b) {
+    const info = [];
+    if (b.dx.trim()) info.push(b.dx.trim());
+    const meta = [];
+    if (b.qt.trim()) meta.push('Día QT ' + b.qt.trim());
+    if (b.atb.trim()) meta.push('ATB ' + oneLine(b.atb));
+    if (meta.length) info.push(meta.join(' · '));
+    if (b.pend.trim()) info.push('Pendientes: ' + oneLine(b.pend));
+    const sv = (k, ph, cls) => `<input type="text" inputmode="decimal" data-sv="${k}" value="${escHtml(b.sv[k])}" placeholder="${ph}"${cls ? ` class="${cls}"` : ''}>`;
+    return `
+<div class="ch" data-act="toggle"><span class="bed">${escHtml(b.id)}</span>
+  <span class="nm"><input type="text" data-k="name" value="${escHtml(b.name)}" placeholder="Nombre" style="border:none;font:inherit;font-weight:600;width:100%;background:transparent" onclick="event.stopPropagation()"><span class="why" data-why></span></span>
+  <span class="badge" data-badge></span></div>
+<div class="cb">
+  ${info.length ? `<div class="info">${escHtml(info.join('\n'))}</div>` : ''}
+  <div class="row">
+    <label><input type="checkbox" data-k="lpa" ${b.lpa ? 'checked' : ''}> LPA</label>
+    ${TPH_BEDS.includes(b.id) ? `<label><input type="checkbox" data-k="tph" ${b.tph ? 'checked' : ''}> TPH autólogo</label>
+    <span>D+ <input type="text" inputmode="numeric" data-k="tphDay" value="${escHtml(b.tphDay)}"></span>` : ''}
+    <span class="small" data-neutro></span>
+  </div>
+  <h4>SV ahora <button class="btn sec" data-act="svnorm">Normales</button></h4>
+  <div class="sv">
+    <span>PA ${sv('pas', 'PAS')} / ${sv('pad', 'PAD')}</span><span class="pam" data-pam></span>
+    <span>FC ${sv('fc', '')}</span><span>FR ${sv('fr', '')}</span>
+    <span>SatO2 ${sv('sat', '%')}</span><span>O2 <input type="text" class="o2" data-sv="o2" value="${escHtml(b.sv.o2)}" placeholder="aire"></span>
+    <span>T° ${sv('t', '')}</span>
+  </div>
+  <div class="small" data-svnote></div>
+  <h4>Criterios de urgencia <button class="btn sec${b.ahoraOk ? ' okb' : ''}" data-act="ahoranone">Ausentes</button></h4>
+  <div class="chips">${AHORA.map(([k, l]) => `<span class="chip${b.ahora[k] ? ' on' : ''}" data-ahora="${k}">${l}</span>`).join('')}</div>
+  <h4>Últimas 24 h <button class="btn sec" data-act="evnone">Sin alteraciones</button></h4>
+  <div class="ev">${EV24.map(([k, l]) => `<span>${l}</span><span class="seg" data-ev="${k}"><span class="no${b.ev[k] === false ? ' on' : ''}" data-v="0">No</span><span class="si${b.ev[k] === true ? ' on' : ''}" data-v="1">Sí</span></span>` +
+        (k === 'foco' ? `<div class="sub2" data-focobox ${b.ev.foco ? '' : 'hidden'}><div class="chips">${FOCOS.map(f => `<span class="chip am${b.focos.includes(f) ? ' on' : ''}" data-foco="${f}">${f}</span>`).join('')}</div><input class="txt" type="text" data-k="focoTxt" value="${escHtml(b.focoTxt)}" placeholder="Detalle (opcional)"></div>` : '') +
+        (k === 'enf' ? `<div class="sub2" data-enfbox ${b.ev.enf ? '' : 'hidden'}><input class="txt" type="text" data-k="enfTxt" value="${escHtml(b.enfTxt)}" placeholder="Qué avisó enfermería"></div>` : '')).join('')}</div>
+  <input class="txt" type="text" data-k="otro" value="${escHtml(b.otro)}" placeholder="Otro evento (opcional)">
+  <h4>Pendientes para este turno</h4>
+  <div class="ev"><span class="small">${b.pend.trim() ? 'Entrega: ' + escHtml(oneLine(b.pend)) : 'Sin pendientes en la entrega'}</span><span class="seg" data-pa><span class="no${b.pendAhora === false ? ' on' : ''}" data-v="0">Ninguno</span><span class="si${b.pendAhora === true ? ' on' : ''}" data-v="1">Hay</span></span>
+  <div class="sub2" data-pabox ${b.pendAhora ? '' : 'hidden'}><input class="txt" type="text" data-k="pendAhoraTxt" value="${escHtml(b.pendAhoraTxt)}" placeholder="Qué hay que resolver en este turno"></div></div>
+  <h4>Exámenes</h4>
+  <textarea class="txt" data-k="exLine" placeholder="dd.mm: Hb ..., PLT ..., RAN ..., Crea ..., K ..., Na ...">${escHtml(b.exLine)}</textarea>
+  <div class="small">Crea previa <input type="text" inputmode="decimal" data-k="creaPrev" value="${escHtml(b.creaPrev)}"></div>
+  <div class="labs" data-labs></div>
+  <div class="res" data-res></div>
+  <pre class="note" data-note></pre>
+  <div class="row"><button class="btn" data-act="copy">Copiar nota</button></div>
+</div>`;
+}
+
+const LEVEL_TXT = { rojo: 'ROJO', amarillo: 'AMARILLO', estandar: 'ESTÁNDAR', pendiente: 'POR EVALUAR' };
+function updateCard(id) {
+    const b = S.beds[id], el = document.getElementById('card-' + cssId(id));
+    if (!el) return;
+    const c = classify(b);
+    el.className = 'card ' + c.level + (b.open ? '' : ' closed');
+    const badge = el.querySelector('[data-badge]');
+    badge.textContent = LEVEL_TXT[c.level]; badge.className = 'badge c-' + c.level;
+    el.querySelector('[data-why]').textContent = [...c.R, ...c.A].join(' · ') + (c.I.length ? (c.R.length + c.A.length ? ' · ' : '') + 'Requiere ' + c.I.join(', ') : '');
+    const pam = pamOf(b);
+    el.querySelector('[data-pam]').textContent = pam !== null ? 'PAM ' + pam : '';
+    el.querySelector('[data-neutro]').textContent = c.neutro ? 'Neutropénico (RAN <500)' : '';
+    el.querySelector('[data-svnote]').textContent = b.svNorm && c.svMissing ? 'Marcados normales: los valores que falten quedan como "__" en la nota.' : '';
+    el.querySelector('[data-act="ahoranone"]').classList.toggle('okb', b.ahoraOk && !AHORA.some(([k]) => b.ahora[k]));
+    el.querySelector('[data-act="svnorm"]').classList.toggle('okb', !!b.svNorm);
+    el.querySelectorAll('[data-ev]').forEach(sg => sg.classList.toggle('auto', !!b.evAuto[sg.dataset.ev]));
+    // exámenes leídos
+    const L = c.L, chips = [];
+    const cls = (f, v) => {
+        if (f === 'K') return (v < U.kRojoBajo || v > U.kRojoAlto) ? 'r' : (v < U.kAmBajo || v > U.kAmAlto) ? 'a' : '';
+        if (f === 'Na') return (v < U.naRojoBajo || v > U.naRojoAlto) ? 'r' : (v < U.naAmBajo || v > U.naAmAlto) ? 'a' : '';
+        if (f === 'Gluc') return v < U.glRojo ? 'r' : (v < U.glAmBajo || v > U.glAmAlto) ? 'a' : '';
+        if (f === 'Hb') return v < U.hbTx ? 'i' : '';
+        if (f === 'PLT') return v < (b.lpa ? U.pltLpa : U.pltTx) ? (b.lpa ? 'a' : 'i') : '';
+        if (f === 'Fibri') return v < U.fibTx ? (b.lpa ? 'a' : 'i') : '';
+        if (f === 'RAN') return v < U.ranNeutro ? 'i' : '';
+        if (f === 'Crea') { const p = nv(b.creaPrev); return p !== null && v - p >= U.creaDelta - 1e-9 ? 'a' : ''; }
+        return '';
+    };
+    ['Hb', 'PLT', 'GB', 'RAN', 'Fibri', 'Crea', 'K', 'Na', 'Gluc'].forEach(f => {
+        if (L[f] === undefined) return;
+        const v = L[f];
+        chips.push(`<span class="lab ${cls(f, v)}">${f} ${['PLT', 'GB', 'RAN'].includes(f) ? Math.round(v) : cm(v)}</span>`);
+    });
+    el.querySelector('[data-labs]').innerHTML = chips.length ? chips.join('') : (b.exLine.trim() ? '<span class="small">No reconocí valores en la línea de exámenes.</span>' : '');
+    // resultado
+    let r = '';
+    if (c.R.length) r += `<div><strong style="color:#a40000">Rojo:</strong> ${escHtml(c.R.join(' · '))}</div>`;
+    if (c.A.length) r += `<div><strong style="color:#7a5a00">Amarillo:</strong> ${escHtml(c.A.join(' · '))}</div>`;
+    if (c.I.length) r += `<div><strong style="color:#1a3d8f">Requiere:</strong> ${escHtml(c.I.join(', '))}</div>`;
+    if (c.level === 'pendiente') {
+        const f = [];
+        if (!(svDone(b) || b.svNorm)) f.push('SV ahora');
+        if (!ahoraDone(b)) f.push('criterios de urgencia');
+        if (!evDone(b)) f.push('últimas 24 h');
+        r += `<div class="small">Falta: ${f.join(' y ')}.</div>`;
+    }
+    el.querySelector('[data-res]').innerHTML = r;
+    const note = el.querySelector('[data-note]');
+    note.textContent = noteFor(b, c);
+}
+function cssId(id) { return String(id).replace(/[^a-zA-Z0-9]/g, '_'); }
+
+function selectedBeds() {
+    const list = Object.values(S.beds).filter(b => b.sel);
+    const rank = { rojo: 0, amarillo: 1, pendiente: 2, estandar: 3 };
+    if (S.order === 'prioridad') list.sort((a, z) => (rank[classify(a).level] - rank[classify(z).level]) || (bedKey(a.id) - bedKey(z.id)));
+    else list.sort((a, z) => bedKey(a.id) - bedKey(z.id));
+    return list;
+}
+
+function renderCards() {
+    const box = document.getElementById('cards');
+    const list = selectedBeds();
+    const want = new Set(list.map(b => 'card-' + cssId(b.id)));
+    [...box.children].forEach(ch => { if (!want.has(ch.id)) ch.remove(); });
+    list.forEach(b => {
+        let el = document.getElementById('card-' + cssId(b.id));
+        if (!el) { el = document.createElement('div'); el.id = 'card-' + cssId(b.id); el.dataset.bed = b.id; el.innerHTML = cardHtml(b); }
+        box.appendChild(el);   // reordena
+        updateCard(b.id);
+    });
+    if (!list.length) box.innerHTML = '<div class="panel small">Arrastra la entrega de turno o marca las camas a evaluar.</div>';
+}
+
+function renderBar() {
+    const n = { rojo: 0, amarillo: 0, estandar: 0, pendiente: 0 };
+    Object.values(S.beds).filter(b => b.sel).forEach(b => n[classify(b).level]++);
+    document.getElementById('nRojo').textContent = 'Rojo ' + n.rojo;
+    document.getElementById('nAm').textContent = 'Amarillo ' + n.amarillo;
+    document.getElementById('nEst').textContent = 'Estándar ' + n.estandar;
+    document.getElementById('nPend').textContent = 'Por evaluar ' + n.pendiente;
+    document.getElementById('ordBtn').textContent = 'Orden: ' + (S.order === 'cama' ? 'cama' : 'prioridad');
+    const sub = document.getElementById('sub');
+    sub.textContent = (S.file ? `${S.file} · hoja "${S.sheet}" · ` : '') + `Ronda ${S.date} · ${VERSION}. Todo se procesa en este navegador; ningún dato sale del equipo.`;
+}
+
+function renderHist() {
+    const sel = document.getElementById('histSel');
+    const h = readHist();
+    const ids = Object.keys(h).sort((a, z) => z.localeCompare(a));
+    if (!ids.length) { sel.style.display = 'none'; return; }
+    sel.style.display = 'block';
+    sel.innerHTML = ids.map(id => {
+        const r = h[id], n = Object.values(r.beds || {}).filter(b => b.sel).length;
+        const ts = new Date(+String(id).slice(1));
+        const hora = isNaN(ts) ? '' : ' ' + String(ts.getHours()).padStart(2, '0') + ':' + String(ts.getMinutes()).padStart(2, '0');
+        return `<option value="${escHtml(id)}"${id === S.id ? ' selected' : ''}>Ronda ${escHtml(r.date)}${hora} · ${escHtml(r.file || 'sin entrega')} · ${n} camas${id === S.id ? ' (abierta)' : ''}</option>`;
+    }).join('');
+    if (!h[S.id]) sel.insertAdjacentHTML('afterbegin', '<option value="" selected>Ronda nueva (sin datos aún)</option>');
+}
+
+// ---------- hoja imprimible para llenar a mano ----------
+function printSheet() {
+    let list = selectedBeds().sort((a, z) => bedKey(a.id) - bedKey(z.id));
+    if (!list.length) list = UTI_BEDS.map(id => S.beds[id]);
+    const cb = (t, key) => `<span class="cb${key ? ' key' : ''}">${t}</span>`;
+    const ln = '<span class="pLine"></span>';
+    const head = (n, tot) => `<div class="pHead"><b>Ronda UTI · Hematología Intensiva</b><span>Fecha ${escHtml(S.date)}</span><span>Residente ${ln}</span><span>Hoja ${n}/${tot}</span></div>`;
+    const PER = 2;
+    const crit = `<section class="pPage">${head(1, 1 + Math.ceil(list.length / PER))}
+<div class="pCrit">
+ <div class="steps"><h3 style="font-size:13pt;margin-bottom:2mm">Cómo usar esta hoja</h3><ol>
+  <li>Pasar por todas las camas antes de escribir evoluciones: SV, urgencia y últimas 24 h con enfermería.</li>
+  <li>Marcar el resultado de cada cama: un criterio basta para subir de color; manda el peor.</li>
+  <li>Ver primero los rojos, después evolucionar los amarillos y al final las notas estándar.</li></ol></div>
+ <div class="blk rr"><h3>Rojo · evaluar de inmediato</h3><ul>
+  <li>PAM &lt;65 o PAS &lt;90</li><li>Vasoactivo en aumento</li><li>SatO2 &lt;90 % u O2 en aumento</li><li>FR &gt;30</li>
+  <li>Fiebre con RAN &lt;500 o con hipotensión</li><li>Sangrado activo</li><li>Conciencia alterada</li><li>Anuria</li>
+  <li>K &lt;2,5 o &gt;6</li><li>Na &lt;120 o &gt;160</li><li>Glicemia &lt;60</li></ul></div>
+ <div class="blk aa"><h3>Amarillo · evolución completa</h3><ul>
+  <li>Cualquier evento en las últimas 24 h</li><li>Aviso de enfermería</li><li>FC &gt;120</li><li>SatO2 90–92 %</li><li>FR 25–30</li><li>Fiebre sin neutropenia</li>
+  <li>K 2,5–3 o 5,5–6</li><li>Na 120–125 o 155–160</li><li>Glicemia 60–70 o &gt;300</li><li>Creatinina +0,3</li><li>LPA: PLT &lt;30.000 o fibrinógeno &lt;150</li></ul></div>
+ <div class="blk ee"><h3>Estándar · nota breve</h3>Sin ningún criterio. Hb &lt;7, PLT &lt;10.000 o fibrinógeno &lt;150 no cambian el color: solo se indica la transfusión.</div>
+</div></section>`;
+    const bedHtml = b => {
+        const dx = String(b.dx || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 2).join(' · ');
+        const meta = [dx, b.atb && b.atb.trim() ? 'ATB ' + oneLine(b.atb) : '', b.lpa ? 'LPA' : ''].filter(Boolean).join(' · ');
+        const ex = examText(b);
+        return `<div class="pBed">
+ <div class="pTop"><div class="pNum">${escHtml(b.id)}</div>
+  <div class="pId"><div class="pName">${b.name ? escHtml(b.name) : ln}${TPH_BEDS.includes(b.id) ? ` <span style="font-size:10pt;font-weight:400">${cb('TPH autólogo D+ ____')}</span>` : ''}</div>
+   ${meta ? `<div class="pDx">${escHtml(meta)}</div>` : ''}${ex ? `<div class="pEx">${escHtml(ex)}</div>` : ''}</div>
+  <div class="pRes"><span class="r">ROJO</span><span class="a">AMARILLO</span><span class="e">ESTÁNDAR</span></div></div>
+ <div class="pSV"><div>PA<span class="slash">/</span></div><div>FC</div><div>FR</div><div>SatO2 %</div><div>O2</div><div>T°</div></div>
+ <div class="pCols">
+  <div><h5>Urgencia ahora</h5><div class="pList">${cb('Ausentes', 1)}${AHORA.map(([, l]) => cb(l)).join('')}</div></div>
+  <div><h5>Últimas 24 h</h5><div class="pList two">${cb('Sin alteraciones', 1)}${EV24.filter(([k]) => k !== 'foco').map(([k, l]) => cb(k === 'enf' ? 'Aviso de enfermería' : l)).join('')}
+   <span class="cb" style="grid-column:1/-1">Foco: CVC · perianal · diarrea · respiratorio · otro ________</span></div></div>
+ </div>
+ <div class="pNotes"><h5>Notas</h5></div>
+ <div class="pFoot"><b>Pendiente del turno</b>${cb('Ninguno', 1)}${ln}</div>
+</div>`;
+    };
+    const pages = [crit];
+    const tot = 1 + Math.ceil(list.length / PER);
+    for (let i = 0; i < list.length; i += PER) {
+        const chunk = list.slice(i, i + PER);
+        while (chunk.length < PER) chunk.push(null);
+        pages.push(`<section class="pPage">${head(2 + i / PER, tot)}${chunk.map(b => b ? bedHtml(b) : '<div class="pBed" style="visibility:hidden"></div>').join('')}</section>`);
+    }
+    document.getElementById('printArea').innerHTML = pages.join('');
+    window.print();
+}
+
+function renderAll() { renderBedChips(); renderCards(); renderBar(); save(); setTimeout(renderHist, 400); }
+function changed(id) { updateCard(id); renderBar(); save(); }
+
+// ---------- eventos ----------
+document.addEventListener('click', e => {
+    const chip = e.target.closest('[data-bedchip]');
+    if (chip) { const b = S.beds[chip.dataset.bedchip]; b.sel = !b.sel; renderAll(); return; }
+    const card = e.target.closest('[data-bed]');
+    if (!card) return;
+    const id = card.dataset.bed, b = S.beds[id];
+    const act = e.target.closest('[data-act]');
+    if (act) {
+        const a = act.dataset.act;
+        if (a === 'toggle') { if (e.target.closest('input')) return; b.open = !b.open; updateCard(id); save(); return; }
+        if (a === 'svnorm') { b.svNorm = true; changed(id); toast('SV marcados normales'); return; }
+        if (a === 'ahoranone') { AHORA.forEach(([k]) => { b.ahora[k] = false; }); b.ahoraOk = true; card.querySelectorAll('[data-ahora]').forEach(x => x.classList.remove('on')); changed(id); return; }
+        if (a === 'evnone') {
+            EV24.forEach(([k]) => { if (!b.evAuto[k]) b.ev[k] = false; });
+            b.focos = []; card.querySelectorAll('[data-ev]').forEach(sg => sg.querySelectorAll('span').forEach(s => s.classList.toggle('on', (s.dataset.v === '1') === (b.ev[sg.dataset.ev] === true))));
+            card.querySelector('[data-focobox]').hidden = !b.ev.foco; card.querySelector('[data-enfbox]').hidden = !b.ev.enf;
+            card.querySelectorAll('[data-foco]').forEach(f => f.classList.remove('on'));
+            changed(id); return;
+        }
+        if (a === 'copy') {
+            const c = classify(b);
+            copyText(noteFor(b, c)).then(() => toast('Nota cama ' + id + ' copiada'));
+            return;
+        }
+    }
+    const ah = e.target.closest('[data-ahora]');
+    if (ah) { const k = ah.dataset.ahora; b.ahora[k] = !b.ahora[k]; if (b.ahora[k]) b.ahoraOk = false; ah.classList.toggle('on', !!b.ahora[k]); changed(id); return; }
+    const segBtn = e.target.closest('[data-ev] span[data-v]');
+    if (segBtn) {
+        const seg = segBtn.parentElement, k = seg.dataset.ev, v = segBtn.dataset.v === '1';
+        b.ev[k] = v; delete b.evAuto[k];
+        seg.querySelectorAll('span').forEach(s => s.classList.toggle('on', (s.dataset.v === '1') === v));
+        if (k === 'foco') card.querySelector('[data-focobox]').hidden = !v;
+        if (k === 'enf') card.querySelector('[data-enfbox]').hidden = !v;
+        changed(id); return;
+    }
+    const pa = e.target.closest('[data-pa] span[data-v]');
+    if (pa) {
+        b.pendAhora = pa.dataset.v === '1';
+        pa.parentElement.querySelectorAll('span').forEach(s => s.classList.toggle('on', (s.dataset.v === '1') === b.pendAhora));
+        card.querySelector('[data-pabox]').hidden = !b.pendAhora;
+        changed(id); return;
+    }
+    const fo = e.target.closest('[data-foco]');
+    if (fo) {
+        const f = fo.dataset.foco, i = b.focos.indexOf(f);
+        if (i >= 0) b.focos.splice(i, 1); else b.focos.push(f);
+        fo.classList.toggle('on', i < 0); changed(id); return;
+    }
+});
+document.addEventListener('input', e => {
+    const card = e.target.closest('[data-bed]');
+    if (!card) return;
+    const id = card.dataset.bed, b = S.beds[id], t = e.target;
+    if (t.dataset.sv) { b.sv[t.dataset.sv] = t.value; autoEv(b, card); changed(id); return; }
+    const k = t.dataset.k;
+    if (!k) return;
+    if (t.type === 'checkbox') b[k] = t.checked; else b[k] = t.value;
+    changed(id);
+});
+document.addEventListener('change', e => {
+    const card = e.target.closest('[data-bed]');
+    if (card && e.target.type === 'checkbox' && e.target.dataset.k) { S.beds[card.dataset.bed][e.target.dataset.k] = e.target.checked; changed(card.dataset.bed); }
+});
+
+// SV anotados marcan solos el evento correspondiente de 24 h (y lo desmarcan si se corrigen)
+function autoEv(b, card) {
+    const pas = nv(b.sv.pas), fc = nv(b.sv.fc), sat = nv(b.sv.sat), t = nv(b.sv.t), pam = pamOf(b);
+    const flags = {
+        hipo: (pas !== null && pas < U.pasRojo) || (pam !== null && pam < U.pamRojo),
+        taqui: fc !== null && fc > U.fcAm,
+        desat: sat !== null && sat <= U.satAm,
+        fiebre: t !== null && t >= U.tFiebre,
+    };
+    Object.entries(flags).forEach(([k, on]) => {
+        if (on && b.ev[k] !== true) { b.ev[k] = true; b.evAuto[k] = true; }
+        else if (!on && b.evAuto[k]) { b.ev[k] = null; delete b.evAuto[k]; }
+        const sg = card.querySelector(`[data-ev="${k}"]`);
+        if (sg) sg.querySelectorAll('span').forEach(s => s.classList.toggle('on', b.ev[k] !== null && b.ev[k] !== undefined && (s.dataset.v === '1') === b.ev[k]));
+    });
+}
+
+document.getElementById('printBtn').addEventListener('click', printSheet);
+document.getElementById('histSel').addEventListener('change', e => {
+    if (!e.target.value) return;
+    openRonda(e.target.value);
+    PDF_UNMATCHED = []; renderUnmatched();
+    document.getElementById('loadMsg').textContent = '';
+    document.getElementById('cards').innerHTML = '';
+    renderAll();
+});
+document.getElementById('ordBtn').addEventListener('click', () => { S.order = S.order === 'cama' ? 'prioridad' : 'cama'; renderCards(); renderBar(); save(); });
+document.getElementById('copyStdBtn').addEventListener('click', () => {
+    const list = selectedBeds().filter(b => classify(b).level === 'estandar').sort((a, z) => bedKey(a.id) - bedKey(z.id));
+    if (!list.length) { toast('No hay notas estándar'); return; }
+    const txt = list.map(b => `Cama ${b.id} – ${b.name}\n${noteFor(b, classify(b))}`).join('\n\n');
+    copyText(txt).then(() => toast(`${list.length} notas copiadas`));
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('¿Empezar una ronda nueva? La actual queda guardada en "Rondas guardadas".')) return;
+    saveNow();
+    S = newState(); ensureBeds(); PDF_UNMATCHED = []; renderUnmatched();
+    document.getElementById('loadMsg').textContent = '';
+    document.getElementById('sheetSel').style.display = 'none';
+    document.getElementById('cards').innerHTML = '';
+    renderAll();
+});
+document.getElementById('sheetSel').addEventListener('change', e => {
+    if (!XL) return;
+    if (!confirm('Cambiar de hoja reinicia la ronda con los datos de esa hoja. ¿Continuar?')) { return; }
+    document.getElementById('cards').innerHTML = '';
+    loadSheet(+e.target.value);
+});
+
+function wireDrop(id, accept, multi, fn) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept; inp.multiple = multi;
+        inp.addEventListener('change', () => { if (inp.files.length) fn(inp.files); }); inp.click();
+    });
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('on'); });
+    el.addEventListener('dragleave', () => el.classList.remove('on'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('on'); if (e.dataTransfer.files.length) fn(e.dataTransfer.files); });
+}
+wireDrop('xlDrop', '.xlsx', false, fs => { document.getElementById('cards').innerHTML = ''; loadXlsx(fs[0]); });
+wireDrop('pdfDrop', 'application/pdf', true, fs => loadPdfs(fs));
+
+load();
+renderAll();
+
+</script>
+</body>
+</html>
