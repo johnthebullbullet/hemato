@@ -117,7 +117,16 @@ textarea.txt { min-height: 54px; font-size: 13px; }
 #printArea .pSV { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 1.3fr 1fr; gap: 2mm; }
 #printArea .pSV div { border: 1pt solid #b8c0ca; border-radius: 1.5mm; height: 12mm; padding: 0.8mm 1.5mm; font-size: 8pt; color: #555; }
 #printArea .pSV .slash { display: block; text-align: center; font-size: 13pt; color: #aaa; line-height: 1; }
-#printArea .pCols { display: grid; grid-template-columns: 1fr 1.9fr; gap: 5mm; }
+#printArea .zone { border: 1.5pt solid; border-radius: 2.5mm; padding: 2.5mm 3.5mm; }
+#printArea .zone.zr { border-color: #d32f2f; background: #fdf1f1; }
+#printArea .zone.zr h5 { color: #b71c1c; }
+#printArea .zone.za { border-color: #d49b00; background: #fffaeb; }
+#printArea .zone.za h5 { color: #8a6500; }
+#printArea .zone .cb.key::before { border-color: #333; }
+#printArea .pStd { border: 1.8pt solid #2e7d32; background: #f1f8f2; border-radius: 2.5mm; padding: 2mm 3.5mm; color: #1d6b25; font-weight: 700; font-size: 11pt; display: flex; flex-direction: column; align-items: flex-start; }
+#printArea .pStd .cb::before { width: 4.5mm; height: 4.5mm; border: 1.5pt solid #2e7d32; }
+#printArea .pStd small { font-size: 7.5pt; font-weight: 400; color: #2e7d32; margin-left: 6.3mm; }
+#printArea .pCols { display: grid; grid-template-columns: 1fr 1.9fr; gap: 4mm; }
 #printArea h5 { font-size: 9pt; text-transform: uppercase; letter-spacing: .4pt; color: #0b4f8a; margin-bottom: 1.5mm; }
 #printArea .pList { display: grid; gap: 1.9mm 4mm; font-size: 10.5pt; }
 #printArea .pList.two { grid-template-columns: 1fr 1fr; }
@@ -1205,7 +1214,7 @@ function listSheets(workbookXml, relsXml) {
 // ═══════════════════════════════════════════════════════════════
 // RONDA UTI — triage de fin de semana / feriado
 // ═══════════════════════════════════════════════════════════════
-const VERSION = 'v4';
+const VERSION = 'v5';
 const HIST_KEY = 'ronda_uti_hist';     // todas las rondas guardadas { id: ronda }
 const CUR_KEY = 'ronda_uti_actual';   // id de la ronda abierta
 const OLD_KEY = 'ronda_uti_v1';
@@ -1944,11 +1953,11 @@ function printSheet() {
  <div class="pTop"><div class="pNum">${escHtml(b.id)}</div>
   <div class="pId"><div class="pName">${b.name ? escHtml(b.name) : ln}${TPH_BEDS.includes(b.id) ? ` <span style="font-size:10pt;font-weight:400">${cb('TPH autólogo D+ ____')}</span>` : ''}</div>
    ${meta ? `<div class="pDx">${escHtml(meta)}</div>` : ''}${ex ? `<div class="pEx">${escHtml(ex)}</div>` : ''}</div>
-  <div class="pRes"><span class="r">ROJO</span><span class="a">AMARILLO</span><span class="e">ESTÁNDAR</span></div></div>
+  <div class="pStd"><span class="cb">Evolución estándar</span><small>rojo y amarillo libres</small></div></div>
  <div class="pSV"><div>PA<span class="slash">/</span></div><div>FC</div><div>FR</div><div>SatO2 %</div><div>O2</div><div>T°</div></div>
  <div class="pCols">
-  <div><h5>Urgencia ahora</h5><div class="pList">${cb('Ausentes', 1)}${AHORA.map(([, l]) => cb(l)).join('')}</div></div>
-  <div><h5>Últimas 24 h</h5><div class="pList two">${cb('Sin alteraciones', 1)}${EV24.filter(([k]) => k !== 'foco').map(([k, l]) => cb(k === 'enf' ? 'Aviso de enfermería' : l)).join('')}
+  <div class="zone zr"><h5>Urgencia ahora · rojo</h5><div class="pList">${cb('Ausentes', 1)}${AHORA.map(([, l]) => cb(l)).join('')}</div></div>
+  <div class="zone za"><h5>Últimas 24 h · amarillo</h5><div class="pList two">${cb('Sin alteraciones', 1)}${EV24.filter(([k]) => k !== 'foco').map(([k, l]) => cb(k === 'enf' ? 'Aviso de enfermería' : l)).join('')}
    <span class="cb" style="grid-column:1/-1">Foco: CVC · perianal · diarrea · respiratorio · otro ________</span></div></div>
  </div>
  <div class="pNotes"><h5>Notas</h5></div>
