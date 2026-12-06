@@ -1205,7 +1205,7 @@ function listSheets(workbookXml, relsXml) {
 // ═══════════════════════════════════════════════════════════════
 // RONDA UTI — triage de fin de semana / feriado
 // ═══════════════════════════════════════════════════════════════
-const VERSION = 'v3';
+const VERSION = 'v4';
 const HIST_KEY = 'ronda_uti_hist';     // todas las rondas guardadas { id: ronda }
 const CUR_KEY = 'ronda_uti_actual';   // id de la ronda abierta
 const OLD_KEY = 'ronda_uti_v1';
@@ -1440,7 +1440,7 @@ function svText(b) {
     const pam = pamOf(b);
     return `PA ${f(s.pas)}/${f(s.pad)}${pam !== null ? ` (PAM ${pam})` : ''} FC ${f(s.fc)} FR ${f(s.fr)} SatO2 ${f(s.sat)}% (${s.o2.trim() || 'aire'}) T° ${f(s.t)}`;
 }
-function oneLine(t) { return String(t || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).join('; '); }
+function oneLine(t) { return String(t || '').split(/\r?\n/).map(x => x.trim().replace(/^[-•*·]\s*/, '')).filter(Boolean).join('; '); }
 function examText(b) {
     const l = String(b.exLine || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     return l.length ? l.join(' / ') : '';
